@@ -13,7 +13,9 @@ if relevant, the graphics card and bokeh setting.
 Share only relevant excerpts from diagnostics that are available on your system.
 
 - **Windows 11.** Run `winver` for the system version and
-  `& "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe" status` in PowerShell for camera status. Logs under
+  `& "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe" doctor --no-capture` in PowerShell for setup details
+  without opening the camera. Omit `--no-capture` to test video after closing other camera apps.
+  Versions before 1.2.13 support `status` instead. Logs under
   `%ProgramData%\PS5Camera` are `dmft.log` for video, `vcam.log` for the optional virtual camera and
   `service\service.log` for the firmware service.
 - **Linux.** Include the distribution and version, for example Ubuntu 24.04. For firmware problems,

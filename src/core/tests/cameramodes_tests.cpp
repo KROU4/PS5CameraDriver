@@ -1,5 +1,7 @@
 // Mode selection and Media Foundation type contracts, without a camera or GPU.
 #include "cameramodes.h"
+#include <dshow.h>
+#include <dvdmedia.h>
 #include <wrl/client.h>
 #include <cmath>
 #include <cstdio>
@@ -15,6 +17,7 @@ void Check(bool ok, const char* expression, int line)
 }
 #define CHECK(expression) Check((expression), #expression, __LINE__)
 bool Near(float a, float b) { return std::fabs(a - b) < 0.001f; }
+constexpr UINT64 TicksPerSecond = 10'000'000;
 
 void Modes()
 {
@@ -75,12 +78,60 @@ void Types()
         }
     }
 }
+
+void CheckNominalFrameRate(UINT64 interval, UINT32 fps)
+{
+    UINT32 numerator = 0, denominator = 0;
+    CHECK(SUCCEEDED(MFAverageTimePerFrameToFrameRate(interval, &numerator, &denominator)));
+    CHECK(numerator == fps && denominator == 1);
+}
+
+void CheckDirectShowFrameRate(IMFMediaType* media, const GUID& format, UINT32 fps)
+{
+    AM_MEDIA_TYPE* directShow = nullptr;
+    const HRESULT hr = MFCreateAMMediaTypeFromMFMediaType(media, format, &directShow);
+    CHECK(SUCCEEDED(hr) && directShow);
+    if (!directShow) return;
+
+    const size_t headerSize = format == FORMAT_VideoInfo ? sizeof(VIDEOINFOHEADER) : sizeof(VIDEOINFOHEADER2);
+    const bool validFormat = directShow->formattype == format && directShow->pbFormat &&
+        directShow->cbFormat >= headerSize;
+    CHECK(validFormat);
+    if (validFormat) {
+        const REFERENCE_TIME interval = format == FORMAT_VideoInfo
+            ? reinterpret_cast<const VIDEOINFOHEADER*>(directShow->pbFormat)->AvgTimePerFrame
+            : reinterpret_cast<const VIDEOINFOHEADER2*>(directShow->pbFormat)->AvgTimePerFrame;
+        CHECK(interval >= static_cast<REFERENCE_TIME>(TicksPerSecond / fps) &&
+            interval <= static_cast<REFERENCE_TIME>((TicksPerSecond + fps - 1) / fps));
+        CheckNominalFrameRate(static_cast<UINT64>(interval), fps);
+    }
+    if (directShow->pUnk) directShow->pUnk->Release();
+    CoTaskMemFree(directShow->pbFormat);
+    CoTaskMemFree(directShow);
+}
+
+void DirectShowFrameRates()
+{
+    for (UINT32 fps : {30u, 60u}) {
+        // The integer DirectShow interval can represent either neighbour of the ideal frame period.
+        CheckNominalFrameRate(TicksPerSecond / fps, fps);
+        CheckNominalFrameRate((TicksPerSecond + fps - 1) / fps, fps);
+        for (auto pixelFormat : {PixelFormat::NV12, PixelFormat::YUY2}) {
+            ComPtr<IMFMediaType> media;
+            const HRESULT hr = MakeVideoType({1920, 1080, fps, pixelFormat}, &media);
+            CHECK(SUCCEEDED(hr));
+            if (FAILED(hr)) continue;
+            CheckDirectShowFrameRate(media.Get(), FORMAT_VideoInfo, fps);
+            CheckDirectShowFrameRate(media.Get(), FORMAT_VideoInfo2, fps);
+        }
+    }
+}
 }
 int main()
 {
     const HRESULT hr = MFStartup(MF_VERSION);
     if (FAILED(hr)) { std::fprintf(stderr, "MFStartup failed: %08lx\n", static_cast<unsigned long>(hr)); return 1; }
-    Modes(); Types();
+    Modes(); Types(); DirectShowFrameRates();
     MFShutdown();
     std::printf("camera modes: %d checks, %d failures\n", checks, failures);
     return failures ? 1 : 0;

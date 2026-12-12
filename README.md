@@ -92,6 +92,48 @@ will most likely manage bokeh only at 30 fps or the camera without effects — t
 a measurement. If you try it on other hardware, please share the frame rate and GPU time from
 `ps5cam-ctl status` in [Discussions](https://github.com/KROU4/PS5CameraDriver/discussions).
 
+### Check a Windows installation
+
+In PowerShell, check the installed versions, service and camera connection without opening the
+camera. For a live check, close other camera apps and omit `--no-capture`. The test opens the
+camera briefly and reports frame timing and dark frames. The diagnostic tool saves no video.
+Opening the stream can update the driver's usual logs, status and calibration.
+
+```powershell
+$ctl = "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe"
+& $ctl doctor --no-capture
+```
+
+Exit code 2 flags an installation, service or device issue, even if the video test succeeds.
+Code 3 indicates a capture error or timeout. Code 4 means most samples were nearly black.
+Use `& $ctl doctor --help` for all exit codes.
+
+By default, the driver offers 1080p60. If an app requires 720p or 30 fps, close all camera apps
+and run `& $ctl set fullhdonly 0`. Use `& $ctl set fullhdonly 1` to restore the default.
+
+### OBS and FFmpeg on Windows
+
+These steps and the `dshow-rate` command use the default **PS5 Camera** device (Device MFT).
+The optional `-VirtualCamera` installation exposes a separate device.
+
+In OBS Studio, use **Video Capture Device → PS5 Camera**. With the canvas set to 60 fps,
+**Match Output FPS** works for NV12 and YUY2.
+
+For 1080p60, let FFmpeg choose the frame rate. Some versions reject `-framerate 60` because
+Windows and FFmpeg round the same frame interval differently. If you need to specify a rate,
+use the value reported by the driver tool. This PowerShell example checks 120 frames without
+writing a file.
+
+```powershell
+$ctl = "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe"
+$fps = & $ctl dshow-rate 60 nv12
+if ($LASTEXITCODE -eq 0) {
+    ffmpeg -f dshow -pixel_format nv12 -video_size 1920x1080 -framerate $fps -i "video=PS5 Camera" -frames:v 120 -f null -
+}
+```
+
+For YUY2 use `dshow-rate 60 yuy2` and FFmpeg's `-pixel_format yuyv422`.
+
 ### Measuring video latency on Windows
 
 From version 1.2.9, close other camera applications and run:

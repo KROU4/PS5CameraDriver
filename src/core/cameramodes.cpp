@@ -107,9 +107,8 @@ HRESULT MakeVideoType(const TypeSpec& t, IMFMediaType** out)
     mt->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
     mt->SetGUID(MF_MT_SUBTYPE, yuy2 ? MFVideoFormat_YUY2 : MFVideoFormat_NV12);
     MFSetAttributeSize(mt.Get(), MF_MT_FRAME_SIZE, t.w, t.h);
-    // Express the rate as a whole 100 ns frame interval (60 fps -> 166666, like the camera's own UVC
-    // descriptors): the DirectShow bridge truncates intervals, and 60/1 would otherwise surface as
-    // 59.9999 fps and reject a request for exactly 60.
+    // Express the rate using the same whole 100 ns intervals as the camera's UVC descriptors.
+    // Windows still converts the nominal 60 fps type to a 166667-tick interval in DirectShow.
     UINT32 interval = 10'000'000 / t.fps;
     MFSetAttributeRatio(mt.Get(), MF_MT_FRAME_RATE, 10'000'000, interval);
     MFSetAttributeRatio(mt.Get(), MF_MT_FRAME_RATE_RANGE_MAX, 10'000'000, interval);
