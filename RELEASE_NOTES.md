@@ -1,3 +1,18 @@
+# Version 1.2.12 — 12 December 2026
+
+On Windows, `ps5cam-ctl latency` reports `sequence gaps` separately from `reported dropped frames`.
+Sequence gaps count missing sequence numbers between adjacent measured frames with increasing
+sequence numbers. For example, `pairs=119/119` means all 119 adjacent pairs in a 120-frame
+measurement could be compared. With no comparable pairs, the CLI reports `unavailable`.
+The CSV format remains compatible. The change is limited to diagnostic reporting.
+
+# Version 1.2.11 — 6 December 2026
+
+Windows diagnostics now report why a camera stream stays black. The Device MFT logs a four-second
+stream summary or the reason no picture appeared, and the tray status shows the reason.
+The service log and `ps5cam-ctl status` show the camera's USB path, including any hubs up to the
+root hub. Connect the camera directly to a USB 3 port on the computer when troubleshooting.
+
 # Version 1.2.10 — 15 October 2026
 
 Fixes small colour changes getting stuck in temporal denoising. The accumulated image now keeps
