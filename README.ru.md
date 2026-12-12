@@ -1,68 +1,71 @@
 <div align="center">
 
-# PS5 HD Camera для ПК
-
-**Камера PlayStation 5 как обычная веб-камера: Full HD 60 к/с и боке по настоящей глубине**
+<img src="docs/assets/og-ru.png" width="760" alt="PS5 HD Camera для ПК · 1080p60">
 
 [![Сборка](https://github.com/KROU4/PS5CameraDriver/actions/workflows/build.yml/badge.svg)](https://github.com/KROU4/PS5CameraDriver/actions/workflows/build.yml)
-[![Релиз](https://img.shields.io/github/v/release/KROU4/PS5CameraDriver?label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7)](https://github.com/KROU4/PS5CameraDriver/releases/latest)
-[![Лицензия: GPL-3.0](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-GPL--3.0-blue)](LICENSE)
-![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows11&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-%D0%B1%D0%BE%D0%BA%D0%B5%20%D0%BD%D0%B0%20Vulkan%20%28%D1%8D%D0%BA%D1%81%D0%BF%D0%B5%D1%80%D0%B8%D0%BC%D0%B5%D0%BD%D1%82%29-FCC624?logo=linux&logoColor=black)
-![macOS](https://img.shields.io/badge/macOS-%D0%B1%D0%B5%D0%B7%20%D0%B1%D0%BE%D0%BA%D0%B5-000000?logo=apple&logoColor=white)
+[![Релиз](https://img.shields.io/github/v/release/KROU4/PS5CameraDriver?label=%D1%80%D0%B5%D0%BB%D0%B8%D0%B7&color=555)](https://github.com/KROU4/PS5CameraDriver/releases/latest)
+[![Загрузки файлов релизов](https://img.shields.io/github/downloads/KROU4/PS5CameraDriver/total?color=555)](https://github.com/KROU4/PS5CameraDriver/releases)
+[![Звёзды на GitHub](https://img.shields.io/github/stars/KROU4/PS5CameraDriver?color=555)](https://github.com/KROU4/PS5CameraDriver)
 
-[English](README.md) · **Русский**
-
-[Сайт](https://krou4.github.io/PS5CameraDriver/ru/) · [Скачать](https://github.com/KROU4/PS5CameraDriver/releases/latest) · [Установка](#установка) · [Производительность](#производительность) · [Как это устроено](#как-это-устроено-windows) · [Code signing policy](#code-signing-policy)
+[Сайт](https://krou4.github.io/PS5CameraDriver/ru/) · [Установка](#установка) · [Производительность](#производительность) · [Как это устроено](#как-это-устроено-windows) · [English](README.md)
 
 </div>
 
-Драйвер для камеры PlayStation 5 HD Camera (CFI-ZEY1). Камера работает в Zoom, Discord, Teams,
-Telegram, OBS, браузерах и любых других программах.
-
-- **Windows 11:** родные 1920x1080 при 60 к/с во всех программах (по желанию также 720p и 30 к/с)
-  и **боке**: фон размывается по настоящей глубине, которую считают два сенсора камеры, как на
-  PS5. Нейросети не используются: глубину считает видеокарта стерео-алгоритмом (census + SGM) в
-  шейдерах Direct3D 11. Камера видна в системе как «PS5 Camera», без отдельной виртуальной камеры,
-  а боке включается как собственные эффекты камеры Windows: Параметры → Камеры → Эффекты фона
-  (портретное размытие по умолчанию лёгкое, стандартное — сильнее), а яркость, контраст, насыщенность и
-  резкость на той же странице меняют картинку драйвера. Голова остаётся резкой целиком (уши, волосы, наушники),
-  экспозиция подстраивается под человека, а не под окно за ним, а в тёмной комнате помогают
-  шумоподавление с компенсацией движения и автоматическая защита от мерцания ламп.
-- **Linux:** родные 1920x1080 при 30 и 60 к/с, а также (экспериментально, x86_64) то же боке, которое
-  считает видеокарта через Vulkan: служба читает камеру и отдаёт картинку в камеру v4l2loopback
-  «PS5 Camera».
-- **macOS:** камера без боке, родные 1920x1080 при 30 и 60 к/с.
+Драйвер превращает PlayStation 5 HD Camera (CFI-ZEY1) в веб-камеру для Windows 11, Linux и macOS.
+В Windows 11 фон можно размыть по глубине, которую определяют два сенсора камеры.
 
 ## Установка
 
-Нужен порт **USB 3**: в USB 2.0 камера отдаёт только 640x400. Подключайте её прямо в компьютер, а не
-через хаб: за ним видео может остаться чёрным (см. решение проблем).
+Подключите камеру напрямую к порту **USB 3**. Через USB 2.0 камера выдаёт только 640×400.
 
-**Windows 11**
-1. Скачайте `PS5CameraDriver-ru.msi` (на английском — `PS5CameraDriver.msi`) со страницы
-   [релизов](https://github.com/KROU4/PS5CameraDriver/releases/latest) и запустите, либо
-   `winget install KROU4.PS5CameraDriver`, когда пакет появится в winget. Нужны права администратора
-   и — при установке или позже — интернет (скачивается оригинальная прошивка Sony, см.
-   [Прошивка](#прошивка)). Пока релизы без цифровой подписи, SmartScreen может предупредить о
-   неизвестном издателе (см. [Code signing policy](#code-signing-policy)).
-2. В программах выберите камеру «PS5 Camera».
+| Система | Скачать | Что делать |
+|---|---|---|
+| Windows 11 | [MSI на русском](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-ru.msi) · [MSI на английском](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.msi) · [ZIP](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.zip) | Запустите MSI с правами администратора или распакуйте ZIP и запустите `Install.cmd`. В приложении выберите **PS5 Camera**. |
+| Linux | [ZIP](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-linux.zip) | В системе с systemd и udev распакуйте ZIP и запустите `sudo bash install.sh`. Выберите **USB Camera-OV580**, а если включили боке, **PS5 Camera**. |
+| macOS | [ZIP](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-macos.zip) | Установите Command Line Tools командой `xcode-select --install`, распакуйте ZIP и запустите `sudo bash install.sh`. Выберите **USB Camera-OV580**. |
 
-После первой установки боке включено. Переключается в Параметры → Bluetooth и устройства →
-Камеры → PS5 Camera → Эффекты камеры. Установка без окон:
-`msiexec /i PS5CameraDriver-ru.msi /qn BOKEH=on|off`. ZIP-пакет (`Install.cmd`) ставит то же без
-MSI. Подробности, режимы, настройки и решение проблем — в
-[installer/README.ru.txt](installer/README.ru.txt).
+[Контрольные суммы SHA-256](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/SHA256SUMS) · [Что нового и все файлы](https://github.com/KROU4/PS5CameraDriver/releases/latest) · [Подпись релизов](#code-signing-policy)
 
-**Linux** (нужны systemd и udev): `sudo bash install.sh` из `PS5CameraDriver-linux.zip`;
-`--bokeh on` добавляет боке (x86_64, видеокарта с Vulkan 1.1, v4l2loopback — его установщик поставит
-сам), `--bokeh off` — обычная камера. Подробности — в [installer/linux/README.ru.txt](installer/linux/README.ru.txt).
+В Windows также можно выполнить `winget install --id KROU4.PS5CameraDriver --exact`. Каталог WinGet
+может обновляться с задержкой. Свежий MSI доступен в [релизах на GitHub](https://github.com/KROU4/PS5CameraDriver/releases/latest).
 
-**macOS** (нужны Command Line Tools: `xcode-select --install`): `sudo bash install.sh` из
-`PS5CameraDriver-macos.zip`.
+Установщику нужна оригинальная [прошивка Sony](#прошивка) из интернета или локального файла.
+Публичные пакеты Windows сейчас выпускаются без цифровой подписи, поэтому SmartScreen может предупредить
+о неизвестном издателе.
 
-Удаление: «Параметры → Приложения → Установленные приложения» на Windows, `uninstall.sh` из папки
-установки на Linux и macOS (путь установщик печатает в конце).
+**Чёрное изображение?** Закройте другие приложения с доступом к камере, отключите камеру и подключите
+её напрямую к USB 3. На настольном компьютере попробуйте задний порт. Если изображение не появилось,
+загляните в инструкцию для [Windows](installer/README.ru.txt), [Linux](installer/linux/README.ru.txt)
+или [macOS](installer/macos/README.ru.txt).
+
+Если драйвер помог запустить камеру, [поставьте проекту звезду на GitHub](https://github.com/KROU4/PS5CameraDriver).
+
+## Режимы камеры и настройки
+
+- **Windows 11:** родные 1920x1080 при 60 к/с в приложениях, которые поддерживают этот режим
+  (также доступны 720p и 30 к/с), и **боке** по глубине с двух сенсоров. Глубину считает видеокарта
+  стереоалгоритмом (census + SGM) в шейдерах Direct3D 11. Камера видна в системе как «PS5 Camera»,
+  без отдельной виртуальной камеры. Боке включается в настройках Windows: Параметры → Камеры → Эффекты фона
+  (портретное размытие по умолчанию лёгкое, стандартное — сильнее), а яркость, контраст, насыщенность и
+  резкость на той же странице меняют картинку драйвера. Боке использует глубину, чтобы сохранять детали
+  по контуру головы. Чёткость контура зависит от точности оценки глубины. Экспозиция подстраивается
+  под человека, а в тёмной комнате помогают шумоподавление с компенсацией движения и автоматическая
+  защита от мерцания ламп.
+- **Linux:** родные 1920x1080 при 30 и 60 к/с, а также экспериментальное боке по глубине на x86_64.
+  Его считает видеокарта через Vulkan, а служба отдаёт картинку в камеру v4l2loopback
+  «PS5 Camera».
+- **macOS:** камера без боке, родные 1920x1080 при 30 и 60 к/с.
+
+После первой установки в Windows боке включено. Переключатель находится в разделе «Параметры →
+Bluetooth и устройства → Камеры → PS5 Camera → Эффекты камеры». Для установки без окон запустите
+`msiexec /i PS5CameraDriver-ru.msi /qn BOKEH=on`. Для обычного изображения укажите `BOKEH=off`.
+
+В Linux для установки с боке используйте `sudo bash install.sh --bokeh on` (x86_64, Vulkan 1.1 и
+v4l2loopback). Для обычной камеры используйте `sudo bash install.sh --bokeh off`.
+
+В Windows удалить драйвер можно через «Параметры → Приложения → Установленные приложения» или
+через `Uninstall.cmd` после установки из ZIP. В Linux и macOS запустите `uninstall.sh` из папки
+установки, путь к которой установщик выводит в конце.
 
 ## Производительность
 
@@ -108,9 +111,11 @@ Camera Frame Server, где работает эффект), остальное �
 GPU-конвейера на один кадр; время вычислений GPU выводится отдельно. Очередь готовых кадров
 и доставка до reader показывают, где кадры ждут потребителя. Device MFT сохраняет самый свежий
 невыданный кадр и считает замены вместо накопления трёх готовых кадров.
-Счётчик пропусков относится к этой очереди. Пропуски между входом в драйвер и reader видны
-по разрывам `sequence` в CSV: Frame Server или приложение могут пропускать кадры, даже когда
-счётчик замен в очереди драйвера остаётся нулевым.
+`reported dropped frames` показывает число замен, о которых сообщила эта очередь. С версии 1.2.12
+`sequence gaps` считает пропущенные значения `sequence` между соседними кадрами, полученными reader.
+Так видны пропуски на пути до reader даже при нулевом счётчике замен в очереди. `pairs=x/y` показывает,
+в скольких из измеренных пар соседних кадров номера есть и идут по возрастанию. Если сравнить нельзя
+ни одну пару, выводится `unavailable`. Формат CSV остаётся прежним.
 
 Если меток нет, выводится `unavailable`, а не ноль: камера или Frame Server могут не передать
 атрибуты. Измерение заканчивается на локальном Media Foundation reader и не включает экспозицию
@@ -194,7 +199,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build build
 
 ## Ограничения
 
-- Камерой одновременно пользуется одно приложение, как и обычной веб-камерой.
+- Если одно приложение открыло камеру в монопольном режиме, другие приложения могут потерять к ней доступ.
 - Глубину камера различает примерно с полуметра: то, что ближе, размывается неровно.
 - Боке на Linux экспериментальное: конвейер на Vulkan даёт ту же картинку, что и на Windows на той же
   видеокарте (проверено покадрово), но с камерой на Linux его пока почти не испытывали.
@@ -209,26 +214,22 @@ pull request — в [CONTRIBUTING.md](CONTRIBUTING.md), об уязвимост�
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
+Пакеты Windows сейчас выпускаются без цифровой подписи. Организация SignPath для
+проекта ещё не настроена. Скачивайте файлы из [релизов проекта на GitHub](https://github.com/KROU4/PS5CameraDriver/releases)
+и сверяйте SHA-256 пакета с `SHA256SUMS` того же релиза. Контрольная сумма проверяет целостность файла.
+Для подтверждения издателя требуется подпись. Описанный выше локальный сертификат WinUSB создаётся
+при установке, чтобы Windows доверяла пакету драйвера для режима загрузчика.
 
-Подпись подтверждает, что файл собран из исходного кода этого репозитория автоматической сборкой
-GitHub Actions. Каждый релиз подписывается только после ручного одобрения.
+Если [SignPath Foundation](https://signpath.org) одобрит заявку проекта и будет завершена
+[настройка SignPath](.signpath/README.ru.md), GitHub Actions будет отправлять программы Windows и
+скрипты PowerShell для каждого тега релиза в [SignPath.io](https://about.signpath.io).
+[KROU4](https://github.com/KROU4) будет вручную одобрять каждый запрос. CI проверит подписи,
+пересоберёт ZIP и соберёт MSI из подписанных файлов. Для подписи самих MSI нужен отдельный шаг.
 
-- Committers and reviewers (авторы и проверяющие): [KROU4](https://github.com/KROU4)
-- Approvers (одобряют подпись релиза): [KROU4](https://github.com/KROU4)
-
-Подписываются программы и сценарии установки из `PS5CameraDriver.zip`: `ps5cam-dmft.dll`,
-`ps5cam-vcam.dll`, `ps5cam-svc.exe`, `ps5cam-ctl.exe`, `ps5cam-tray.exe`, `install.ps1`,
-`uninstall.ps1`, `firmware.ps1`; пакеты MSI собираются из этих подписанных файлов.
-
-**Privacy policy.** This program will not transfer any information to other networked systems
-unless specifically requested by the user or the person installing or operating it. Программа не
-передаёт никаких данных по сети. Единственное сетевое обращение — скачивание оригинальной прошивки
-Sony с адресов из [firmware/ps5cam-firmware.json](firmware/ps5cam-firmware.json) (копии на GitHub),
-если её не положили рядом с установщиком: установщиком, а если ему это не удалось — службой
-(примерно раз в 10 минут, пока камера ждёт прошивку). Кроме этих запросов ничего не отправляется. Видео
-с камеры обрабатывается только на этом компьютере.
+**Конфиденциальность.** Видео с камеры обрабатывается на компьютере. Если локальной копии прошивки
+нет, установщик и служба обращаются к зеркалам из [firmware/ps5cam-firmware.json](firmware/ps5cam-firmware.json)
+за оригинальным образом Sony. Служба повторяет запрос примерно раз в 10 минут, пока подключённая
+камера ждёт прошивку. Проект не отправляет видео с камеры и данные об использовании.
 
 ## Лицензия
 

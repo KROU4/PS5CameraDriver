@@ -1,67 +1,69 @@
 <div align="center">
 
-# PS5 HD Camera for PC
-
-**The PlayStation 5 camera as a regular webcam: Full HD at 60 fps and bokeh from real depth**
+<img src="docs/assets/og.png" width="760" alt="PS5 HD Camera for PC · 1080p60">
 
 [![Build](https://github.com/KROU4/PS5CameraDriver/actions/workflows/build.yml/badge.svg)](https://github.com/KROU4/PS5CameraDriver/actions/workflows/build.yml)
-[![Release](https://img.shields.io/github/v/release/KROU4/PS5CameraDriver)](https://github.com/KROU4/PS5CameraDriver/releases/latest)
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
-![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows11&logoColor=white)
-![Linux](https://img.shields.io/badge/Linux-bokeh%20on%20Vulkan%20(experimental)-FCC624?logo=linux&logoColor=black)
-![macOS](https://img.shields.io/badge/macOS-no%20bokeh-000000?logo=apple&logoColor=white)
+[![Release](https://img.shields.io/github/v/release/KROU4/PS5CameraDriver?color=555)](https://github.com/KROU4/PS5CameraDriver/releases/latest)
+[![Release asset downloads](https://img.shields.io/github/downloads/KROU4/PS5CameraDriver/total?color=555)](https://github.com/KROU4/PS5CameraDriver/releases)
+[![GitHub stars](https://img.shields.io/github/stars/KROU4/PS5CameraDriver?color=555)](https://github.com/KROU4/PS5CameraDriver)
 
-**English** · [Русский](README.ru.md)
-
-[Website](https://krou4.github.io/PS5CameraDriver/) · [Download](https://github.com/KROU4/PS5CameraDriver/releases/latest) · [Install](#install) · [Performance](#performance) · [How it works](#how-it-works-windows) · [Code signing policy](#code-signing-policy)
+[Website](https://krou4.github.io/PS5CameraDriver/) · [Install](#install) · [Performance](#performance) · [How it works](#how-it-works-windows) · [Русский](README.ru.md)
 
 </div>
 
-A driver for the PlayStation 5 HD Camera (CFI-ZEY1). The camera works in Zoom, Discord, Teams,
-Telegram, OBS, browsers and any other program.
-
-- **Windows 11:** native 1920x1080 at 60 fps in every program (optionally also 720p and 30 fps)
-  and **bokeh**: the background is blurred by real depth measured with the camera's two sensors,
-  just like on the PS5. No neural networks: the GPU computes depth with a stereo algorithm
-  (census + SGM) in Direct3D 11 shaders. The camera shows up as "PS5 Camera", with no separate
-  virtual camera, and the bokeh is switched like Windows' own camera effects: Settings →
-  Cameras → Background effects (portrait blur is light by default, standard blur stronger), and the same
-  page's brightness, contrast, saturation and sharpness act on the driver's picture. The whole head stays sharp
-  (ears, hair, headphones), the exposure follows the person, not the window behind them, and
-  motion-compensated noise reduction and automatic anti-flicker help in dim rooms.
-- **Linux:** native 1920x1080 at 30 and 60 fps, and (experimental, x86_64) the same bokeh computed
-  on the GPU through Vulkan: a daemon reads the camera and feeds a v4l2loopback camera "PS5 Camera".
-- **macOS:** the camera without bokeh, native 1920x1080 at 30 and 60 fps.
+A webcam driver for the PlayStation 5 HD Camera (CFI-ZEY1) on Windows 11, Linux and macOS.
+Windows 11 also offers background blur based on depth from the two camera sensors.
 
 ## Install
 
-A **USB 3** port is required: on USB 2.0 the camera only delivers 640x400. Plug it straight into
-the computer, not through a hub: behind one the video may stay black (see troubleshooting).
+Plug the camera directly into a **USB 3** port. On USB 2.0 the camera is limited to 640×400.
 
-**Windows 11**
-1. Download `PS5CameraDriver.msi` (`PS5CameraDriver-ru.msi` in Russian) from the
-   [releases](https://github.com/KROU4/PS5CameraDriver/releases/latest) page and run it, or
-   `winget install KROU4.PS5CameraDriver` once the package is in winget. It needs administrator
-   rights and, at installation or later, an internet connection (it downloads Sony's original
-   firmware, see [Firmware](#firmware)). Until releases are digitally signed, SmartScreen may warn
-   about an unknown publisher (see [Code signing policy](#code-signing-policy)).
-2. Choose the "PS5 Camera" camera in your programs.
+| System | Download | What to do |
+|---|---|---|
+| Windows 11 | [English MSI](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.msi) · [Russian MSI](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-ru.msi) · [ZIP](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.zip) | Run the MSI with administrator rights, or extract the ZIP and run `Install.cmd`. Select **PS5 Camera** in your app. |
+| Linux | [ZIP](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-linux.zip) | On a system with systemd and udev, extract the ZIP and run `sudo bash install.sh`. Select **USB Camera-OV580**, or **PS5 Camera** if you enabled bokeh. |
+| macOS | [ZIP](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-macos.zip) | Install the Command Line Tools with `xcode-select --install`, then extract the ZIP and run `sudo bash install.sh`. Select **USB Camera-OV580**. |
 
-Bokeh is on after the first installation. Switch it in Settings → Bluetooth & devices → Cameras →
+[SHA-256 checksums](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/SHA256SUMS) · [Release notes and all files](https://github.com/KROU4/PS5CameraDriver/releases/latest) · [Code signing policy](#code-signing-policy)
+
+On Windows, you can also run `winget install --id KROU4.PS5CameraDriver --exact`. The WinGet catalog
+can lag behind. Get the latest MSI from [GitHub Releases](https://github.com/KROU4/PS5CameraDriver/releases/latest).
+
+The installer needs Sony's original [firmware](#firmware), either downloaded or supplied locally.
+The public Windows packages are currently unsigned, so SmartScreen may show an unknown publisher warning.
+
+**Black picture?** Close other camera apps, unplug the camera and reconnect it directly to a USB 3
+port on the computer. On a desktop, try a rear port. If the picture stays black, check the
+troubleshooting guide for [Windows](installer/README.txt), [Linux](installer/linux/README.txt) or
+[macOS](installer/macos/README.txt).
+
+If the driver got your camera working, please [give the project a star on GitHub](https://github.com/KROU4/PS5CameraDriver).
+
+## Camera modes and settings
+
+- **Windows 11:** native 1920x1080 at 60 fps in applications that support the mode (720p and 30 fps
+  are also available), plus **bokeh** based on depth from the camera's two sensors.
+  The GPU computes depth with a stereo algorithm (census + SGM) in Direct3D 11 shaders.
+  The camera shows up as "PS5 Camera", with no separate
+  virtual camera, and the bokeh is switched like Windows' own camera effects: Settings →
+  Cameras → Background effects (portrait blur is light by default, standard blur stronger), and the same
+  page's brightness, contrast, saturation and sharpness act on the driver's picture. The blur uses
+  the subject's depth to preserve detail around the head, and exposure is metered on the subject.
+  Edge quality depends on the depth estimate. Motion-compensated noise reduction and automatic
+  anti-flicker help in dim rooms.
+- **Linux:** native 1920x1080 at 30 and 60 fps, and (experimental, x86_64) depth-based bokeh computed
+  on the GPU through Vulkan: a daemon reads the camera and feeds a v4l2loopback camera "PS5 Camera".
+- **macOS:** the camera without bokeh, native 1920x1080 at 30 and 60 fps.
+
+On Windows, bokeh is on after the first installation. Switch it in Settings → Bluetooth & devices → Cameras →
 PS5 Camera → Camera effects. Unattended installation:
-`msiexec /i PS5CameraDriver.msi /qn BOKEH=on|off`. The ZIP package (`Install.cmd`) installs the
-same without MSI. Details, modes, settings and troubleshooting:
-[installer/README.txt](installer/README.txt).
+`msiexec /i PS5CameraDriver.msi /qn BOKEH=on` (use `BOKEH=off` to start with a plain camera).
 
-**Linux** (systemd and udev required): `sudo bash install.sh` from `PS5CameraDriver-linux.zip`;
-`--bokeh on` adds the bokeh (x86_64, a GPU with Vulkan 1.1, v4l2loopback, which the installer
-installs), `--bokeh off` the plain camera. Details: [installer/linux/README.txt](installer/linux/README.txt).
+On Linux, use `sudo bash install.sh --bokeh on` to enable bokeh (x86_64, Vulkan 1.1 and v4l2loopback)
+or `sudo bash install.sh --bokeh off` for the plain camera.
 
-**macOS** (Command Line Tools required: `xcode-select --install`): `sudo bash install.sh` from
-`PS5CameraDriver-macos.zip`.
-
-Uninstall: Settings → Apps → Installed apps on Windows; `uninstall.sh` from the install folder on
-Linux and macOS (the installer prints its path at the end).
+To uninstall on Windows, open Settings → Apps → Installed apps or run `Uninstall.cmd` if you used the
+ZIP. On Linux and macOS, run `uninstall.sh` from the install folder, which the installer prints at the end.
 
 ## Performance
 
@@ -108,9 +110,11 @@ with `360 40 slow-consumer.csv` to simulate an application taking 40 ms between 
 the GPU pipeline's one-frame readback delay; GPU compute time is reported separately. Output
 queue and delivery-to-reader times show where completed frames wait. Device MFT keeps the newest
 undelivered frame and reports replacements instead of retaining three ready frames.
-The reported drop counter covers that ready queue. Compare the CSV `sequence` values to detect
-frames missing between driver ingress and the reader; Frame Server or the application can skip
-frames while the driver's own replacement counter remains zero.
+`reported dropped frames` counts replacements reported by that ready queue. Starting with 1.2.12,
+`sequence gaps` counts missing `sequence` values between comparable adjacent frames received by the
+reader. This can reveal omissions elsewhere in delivery even when the queue counter is zero.
+`pairs=x/y` shows how many of the measured adjacent pairs had usable, increasing sequence numbers.
+The result is `unavailable` when no pair is comparable. The CSV format stays the same.
 
 Missing timestamps are reported as `unavailable`, not zero. Camera/Frame Server paths can omit
 sample attributes. These measurements stop at the local Media Foundation reader; they do not
@@ -194,7 +198,7 @@ publishes them as a release for `v*` tags.
 
 ## Limitations
 
-- One program uses the camera at a time, as with any webcam.
+- An app that opens the camera exclusively can block other apps from accessing it.
 - The camera measures depth from about half a metre: anything closer is blurred unevenly.
 - Bokeh on Linux is experimental: the Vulkan pipeline gives the same picture as Windows on the
   same GPU (checked frame by frame), but it has seen little use with the camera on Linux yet.
@@ -209,26 +213,23 @@ Bug reports and ideas go to [Issues](https://github.com/KROU4/PS5CameraDriver/is
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by
-[SignPath Foundation](https://signpath.org).
+The Windows releases are currently unsigned. The project has no configured
+SignPath organization. Download from the project's [GitHub Releases](https://github.com/KROU4/PS5CameraDriver/releases)
+and compare the package SHA-256 with that release's `SHA256SUMS`. The checksum verifies file integrity.
+Publisher verification requires a signature. The local WinUSB catalog certificate described above
+is created during installation for Windows to trust the boot-mode driver package.
 
-A signature confirms that the file was built from this repository's source code by an automated
-GitHub Actions build. Every release is signed only after manual approval.
+If the project is accepted by the [SignPath Foundation](https://signpath.org) and the
+[SignPath setup](.signpath/README.md) is complete, GitHub Actions will submit the Windows programs
+and PowerShell scripts for each release tag to [SignPath.io](https://about.signpath.io).
+[KROU4](https://github.com/KROU4) will approve each signing request manually. CI will verify the
+signatures, rebuild the ZIP and use the signed contents to build the MSI packages. Signing the MSI
+files themselves requires a separate signing step.
 
-- Committers and reviewers: [KROU4](https://github.com/KROU4)
-- Approvers: [KROU4](https://github.com/KROU4)
-
-Signed files are the programs and install scripts in `PS5CameraDriver.zip`: `ps5cam-dmft.dll`,
-`ps5cam-vcam.dll`, `ps5cam-svc.exe`, `ps5cam-ctl.exe`, `ps5cam-tray.exe`, `install.ps1`,
-`uninstall.ps1`, `firmware.ps1`; the MSI packages are built from these signed files.
-
-**Privacy policy.** This program will not transfer any information to other networked systems
-unless specifically requested by the user or the person installing or operating it. The only
-network access is downloading Sony's original firmware from the addresses in
-[firmware/ps5cam-firmware.json](firmware/ps5cam-firmware.json) (copies on GitHub) when it is not
-placed next to the installer: by the installer, and, if the installation could not download it, by
-the service (about every 10 minutes while a camera waits for its firmware). Nothing is sent
-besides these requests. Camera video is processed on this computer only.
+**Privacy.** Camera video is processed locally. The installer and service contact the firmware
+mirrors listed in [firmware/ps5cam-firmware.json](firmware/ps5cam-firmware.json) only to fetch Sony's
+original image when a local copy is unavailable. The service retries about every 10 minutes while
+a connected camera waits for firmware. The project sends no camera footage or usage telemetry.
 
 ## License
 

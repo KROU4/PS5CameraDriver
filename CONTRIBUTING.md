@@ -5,11 +5,25 @@ may be written in English or Russian.
 
 ## Bugs and ideas
 
-Open an [issue](https://github.com/KROU4/PS5CameraDriver/issues/new/choose) using a template. For a
-bug, please include:
-- your Windows version (Win+R → `winver`), graphics card and the USB port the camera is plugged into;
-- the output of `"C:\Program Files\PS5Camera\ps5cam-ctl.exe" status`;
-- the logs from `%ProgramData%\PS5Camera` (`dmft.log`, `vcam.log`, `service\service.log`).
+Open an [issue](https://github.com/KROU4/PS5CameraDriver/issues/new/choose) using a template. Include
+the driver and OS versions, the steps to reproduce the bug, the expected result and the result you
+saw. For video issues, include the app, USB connection (for example, direct USB 3 or via a hub) and,
+if relevant, the graphics card and bokeh setting.
+
+Share only relevant excerpts from diagnostics that are available on your system.
+
+- **Windows 11.** Run `winver` for the system version and
+  `& "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe" status` in PowerShell for camera status. Logs under
+  `%ProgramData%\PS5Camera` are `dmft.log` for video, `vcam.log` for the optional virtual camera and
+  `service\service.log` for the firmware service.
+- **Linux.** Include the distribution and version, for example Ubuntu 24.04. For firmware problems,
+  use `journalctl -u ps5camera-fwload`. If you installed bokeh, `journalctl -u ps5camera-bokeh`
+  shows the bokeh service log.
+- **macOS.** Include the version from `sw_vers -productVersion`. If available, use
+  `/Library/Logs/PS5Camera.log` for firmware service errors.
+
+Remove usernames, machine names, serial numbers and other identifying details before posting.
+Please keep camera recordings out of public issues.
 
 Questions about setup and usage go to [Discussions](https://github.com/KROU4/PS5CameraDriver/discussions).
 
@@ -59,8 +73,7 @@ license it under the same GPL-3.0.
 
 ## Release signing
 
-Release files are signed through SignPath.io (see the
-[Code signing policy](README.md#code-signing-policy)). Every pull request is reviewed by a team
-member with write access, with particular attention to the build scripts (`build.ps1`,
-`package.ps1`, `.github/workflows`): a signed file certifies that it was built from this
-repository's code.
+The current Windows release files are unsigned. The
+[code signing policy](README.md#code-signing-policy) describes the workflow available once SignPath
+is configured. Changes to `build.ps1`, `package.ps1` and `.github/workflows` affect which files are
+published with a release and should be called out in the pull request.
