@@ -120,6 +120,8 @@ Troubleshooting
   "C:\Program Files\PS5Camera\ps5cam-ctl.exe" latency 360 0 latency.csv
   Measures 360 frames after 30 warm-up frames at 1080p60, using the current settings.
   CSV contains timings, not images. Replace 0 with 40 to simulate a slow consumer.
+  "sequence gaps" counts missing sequence numbers between comparable adjacent measured frames,
+  separately from "reported dropped frames". "pairs=119/119" means all 119 pairs were comparable.
   Missing metadata is unavailable; GPU compute, processing/queue and local reader latency
   are separate metrics. Application display and network latency are outside this measurement.
 - If there is no picture after plugging the camera in, replug it.
