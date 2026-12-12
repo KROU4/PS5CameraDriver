@@ -167,7 +167,7 @@
 <a class="brand" href="./"><svg viewBox="0 0 36 24" aria-hidden="true"><rect x="1" y="3" width="34" height="18" rx="9" fill="#151617"/><circle cx="11" cy="12" r="4.3" fill="#b9b9be"/><circle cx="25" cy="12" r="4.3" fill="#b9b9be"/><circle cx="10" cy="11" r="1.2" fill="#fff"/><circle cx="24" cy="11" r="1.2" fill="#fff"/></svg><span>PS5 Camera for PC</span></a>
 <nav class="nav" aria-label="Main navigation">
 <a href="#install">Install</a>
-<a href="#depth">Depth demo</a>
+<a href="#depth">Background blur</a>
 <a href="#faq">FAQ</a>
 </nav>
 <div class="header-actions">
@@ -266,172 +266,29 @@
 <p class="note">The installer obtains and verifies Sony firmware separately. On Windows, installation can finish offline and the service fetches the firmware later. On Linux and macOS, use an internet connection or place the original firmware next to the installer as <code>sony-firmware.bin</code>.</p>
 </div>
 </section>
-<section id="depth" class="depth">
-<div class="wrap">
-<div class="section-intro">
-<div>
-<span class="section-label">(Interactive demo)</span>
-<h2>How stereo depth works</h2>
+<section id="depth" aria-labelledby="depth-title">
+<div class="wrap depth-demo" data-depth-demo data-depth-state="sharp">
+<div class="depth-copy">
+<h2 id="depth-title">Background blur</h2>
+<p class="sub">The driver uses both lenses to measure depth and blur the room behind you.</p>
+<div class="depth-controls" role="group" aria-label="Background blur preview" data-depth-controls hidden>
+<label>
+<input type="radio" name="depth-preview" value="sharp" data-depth-option checked>
+<span>No blur</span>
+</label>
+<label>
+<input type="radio" name="depth-preview" value="blurred" data-depth-option>
+<span>With blur</span>
+</label>
 </div>
-<p class="sub">A nearby object moves farther between the two sensor views than a distant one. This shift, called disparity, is what the driver uses to estimate depth.</p>
 </div>
-<div class="lab" data-depth-lab>
-<div class="depth-views">
-<div class="view-controls" role="group" aria-label="Processing stage">
-<button type="button" disabled data-view="stereo" aria-pressed="false" aria-controls="view-stereo">Two views</button>
-<button type="button" disabled data-view="depth" aria-pressed="false" aria-controls="view-depth">Depth map</button>
-<button type="button" disabled data-view="bokeh" aria-pressed="false" aria-controls="view-bokeh">Bokeh</button>
+<figure class="depth-figure">
+<div class="depth-scene" data-depth-scene role="img" aria-label="A woman in front of a window and shelves">
+<img class="depth-background" data-depth-background src="assets/studio.webp" alt="" loading="lazy" decoding="async">
+<img class="depth-portrait" data-depth-portrait src="assets/portrait.webp" alt="" loading="lazy" decoding="async">
 </div>
-<figure class="view-panel" id="view-stereo" data-panel="stereo" role="group" aria-label="Two views">
-<div class="stereo-pair">
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<rect width="400" height="280" fill="#d9e6f3"/>
-<rect y="205" width="400" height="75" fill="#a6b6c8"/>
-<rect x="24" y="28" width="90" height="150" rx="3" fill="#94b8d8"/>
-<path d="M69 28V178M24 100H114" stroke="#f6fbff" stroke-width="6"/>
-<rect x="278" y="35" width="95" height="74" rx="3" fill="#f3f6fa"/>
-<path d="M292 90L315 62L333 79L359 52" fill="none" stroke="#72889e" stroke-width="5"/>
-<rect x="260" y="166" width="114" height="8" fill="#526c8a"/>
-<path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
-<path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
-<path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-<g>
-<g fill="#315aa4">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-</g>
-<ellipse cx="200" cy="151" rx="43" ry="54" fill="#d6a58b"/>
-<path d="M157 151Q147 98 186 92Q239 75 243 148L225 123Q190 135 176 114Z" fill="#273749"/>
-<path d="M185 166Q200 178 214 164" stroke="#a56b63" stroke-width="3" fill="none"/>
-<path d="M173 150H188M213 150H226" stroke="#273749" stroke-width="3"/>
-</g>
-</svg>
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<rect width="400" height="280" fill="#d9e6f3"/>
-<rect y="205" width="400" height="75" fill="#a6b6c8"/>
-<rect x="24" y="28" width="90" height="150" rx="3" fill="#94b8d8"/>
-<path d="M69 28V178M24 100H114" stroke="#f6fbff" stroke-width="6"/>
-<rect x="278" y="35" width="95" height="74" rx="3" fill="#f3f6fa"/>
-<path d="M292 90L315 62L333 79L359 52" fill="none" stroke="#72889e" stroke-width="5"/>
-<rect x="260" y="166" width="114" height="8" fill="#526c8a"/>
-<path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
-<path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
-<path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-<g data-right-subject transform="translate(-22 0)">
-<g fill="#315aa4">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-</g>
-<ellipse cx="200" cy="151" rx="43" ry="54" fill="#d6a58b"/>
-<path d="M157 151Q147 98 186 92Q239 75 243 148L225 123Q190 135 176 114Z" fill="#273749"/>
-<path d="M185 166Q200 178 214 164" stroke="#a56b63" stroke-width="3" fill="none"/>
-<path d="M173 150H188M213 150H226" stroke="#273749" stroke-width="3"/>
-</g>
-</svg>
-</div>
-<svg viewBox="0 0 400 24" aria-hidden="true" class="disparity-ruler">
-<line x1="200" y1="12" x2="178" y2="12" data-disparity-line stroke="#91dce7" stroke-width="3"/>
-<circle cx="200" cy="12" r="4" fill="#91dce7"/>
-</svg>
-<figcaption>Left sensor / right sensor · aligned for comparison</figcaption>
+<figcaption>Illustration of the effect. No camera access.</figcaption>
 </figure>
-<figure class="view-panel" id="view-depth" data-panel="depth" role="group" aria-label="Depth map">
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<rect width="400" height="280" fill="#263b55"/>
-<rect x="24" y="28" width="90" height="150" fill="#516981"/>
-<rect x="290" y="35" width="74" height="90" fill="#8497a9"/>
-<g>
-<g data-depth-subject fill="#bebebe">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-<ellipse cx="200" cy="151" rx="43" ry="54"/>
-</g>
-</g>
-</svg>
-<figcaption>Brighter is nearer · illustrative depth, not captured data</figcaption>
-</figure>
-<figure class="view-panel" id="view-bokeh" data-panel="bokeh" role="group" aria-label="Bokeh">
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<defs>
-<filter id="blur-en-bokeh">
-<feGaussianBlur data-blur stdDeviation="2"/>
-</filter>
-</defs>
-<g filter="url(#blur-en-bokeh)">
-<rect width="400" height="280" fill="#d9e6f3"/>
-<rect y="205" width="400" height="75" fill="#a6b6c8"/>
-<rect x="24" y="28" width="90" height="150" rx="3" fill="#94b8d8"/>
-<path d="M69 28V178M24 100H114" stroke="#f6fbff" stroke-width="6"/>
-<rect x="278" y="35" width="95" height="74" rx="3" fill="#f3f6fa"/>
-<path d="M292 90L315 62L333 79L359 52" fill="none" stroke="#72889e" stroke-width="5"/>
-<rect x="260" y="166" width="114" height="8" fill="#526c8a"/>
-<path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
-<path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
-<path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-</g>
-<g>
-<g fill="#315aa4">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-</g>
-<ellipse cx="200" cy="151" rx="43" ry="54" fill="#d6a58b"/>
-<path d="M157 151Q147 98 186 92Q239 75 243 148L225 123Q190 135 176 114Z" fill="#273749"/>
-<path d="M185 166Q200 178 214 164" stroke="#a56b63" stroke-width="3" fill="none"/>
-<path d="M173 150H188M213 150H226" stroke="#273749" stroke-width="3"/>
-</g>
-</svg>
-<figcaption>Focus follows the subject · the background stays at 3 m in this diagram</figcaption>
-</figure>
-<div class="distance-control">
-<div class="distance-label">
-<label for="subject-distance">Distance to the subject</label>
-<output for="subject-distance">1.0 m</output>
-</div>
-<input id="subject-distance" type="range" disabled min="0.6" max="2" step="0.1" value="1">
-<div class="range-ends">
-<span>Near · 0.6 m</span>
-<span>Far · 2.0 m</span>
-</div>
-</div>
-</div>
-<div class="lab-copy">
-<div class="explanation" data-explanation="stereo">
-<h3>Find the same point twice.</h3>
-<p>Move the distance slider. The subject shifts horizontally in the right view: the closer it is, the larger the disparity. Stereo matching searches for these correspondences across the images.</p>
-</div>
-<div class="explanation" data-explanation="depth">
-<h3>Depth is an estimate.</h3>
-<p>Correspondences form a lower-resolution disparity field. Textureless walls, reflections and hidden edges can produce unreliable matches. The pipeline rejects and filters these before using the result.</p>
-</div>
-<div class="explanation" data-explanation="bokeh">
-<h3>Blur follows distance.</h3>
-<p>The subject remains in focus. Background blur depends on its separation from the focus plane. Edge-aware filtering and compositing help avoid spilling that blur over the subject.</p>
-</div>
-<p class="demo-note">This is a simplified interactive diagram, not an actual camera recording or a simulation of the full matching algorithm.</p>
-</div>
-</div>
-<div class="pipeline">
-<article>
-<h3>Align the views</h3>
-<p>Stereo calibration corrects vertical offset and roll before matching.</p>
-</article>
-<article>
-<h3>Match and verify</h3>
-<p>Census descriptors and four-path SGM find disparity. Confidence and left/right checks reject unreliable matches.</p>
-</article>
-<article>
-<h3>Stabilize depth</h3>
-<p>Hole filling, temporal smoothing and guided filtering refine depth while preserving image edges.</p>
-</article>
-<article>
-<h3>Composite the picture</h3>
-<p>Subject analysis sets focus and exposure; the GPU combines the sharp subject with a depth-dependent blur.</p>
-</article>
-</div>
-<details class="engineering">
-<summary>Why the second view is smaller</summary>
-<div>
-<p>The main image stays at 1920×1080. The second sensor supplies 960×540 inside a packed 2448×1088 stream. Matching works at approximately 640×360, then guided filtering aligns the depth estimate to the output. Two full 1080p60 streams would exceed the camera’s available USB bandwidth. This layout leaves the main picture at full resolution while using the second view for geometry.</p>
-<p>Depth gets less reliable closer than roughly 0.5 m. Transparent surfaces, repetitive patterns and occlusions can still cause artifacts; this is not a precision depth sensor.</p>
-<a href="https://github.com/KROU4/PS5CameraDriver/blob/main/src/core/pipeline.cpp">Read the pipeline code</a>
-</div>
-</details>
 </div>
 </section>
 <section id="features">
