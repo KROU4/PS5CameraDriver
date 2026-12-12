@@ -247,7 +247,8 @@ $Dist = (Resolve-Path -LiteralPath $Dist).ProviderPath
 $englishPath = (Resolve-Path -LiteralPath (Join-Path $Dist 'PS5CameraDriver.msi')).ProviderPath
 $russianPath = (Resolve-Path -LiteralPath (Join-Path $Dist 'PS5CameraDriver-ru.msi')).ProviderPath
 Assert-OptionalGitHubStar $englishPath '\bstar\b'
-Assert-OptionalGitHubStar $russianPath 'зв[её]зд'
+# Keep the script ASCII for Windows PowerShell. The pattern accepts both Russian spellings of "star".
+Assert-OptionalGitHubStar $russianPath '\u0437\u0432[\u0435\u0451]\u0437\u0434'
 if ($InspectOnly) { return }
 
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())

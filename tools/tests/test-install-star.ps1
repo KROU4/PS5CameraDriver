@@ -7,7 +7,10 @@ Set-StrictMode -Version 2.0
 # installer code stays unevaluated, and the browser boundary is replaced by a stub.
 $tokens = $null
 $errors = $null
-$ast = [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $Installer).ProviderPath, [ref]$tokens, [ref]$errors)
+$installerPath = (Resolve-Path -LiteralPath $Installer).ProviderPath
+# The source uses UTF-8. Packaging adds the BOM required by Windows PowerShell.
+$source = [IO.File]::ReadAllText($installerPath, [Text.Encoding]::UTF8)
+$ast = [System.Management.Automation.Language.Parser]::ParseInput($source, $installerPath, [ref]$tokens, [ref]$errors)
 if ($errors.Count -ne 0) { throw ($errors -join "`n") }
 foreach ($name in 'T', 'Offer-GitHubStar') {
     $definition = $ast.Find({
@@ -41,9 +44,12 @@ function Open-GitHubRepository([string]$Url) {
 }
 
 $url = 'https://github.com/KROU4/PS5CameraDriver'
+# Use character codes for the Russian "yes" key and the localized star prompt.
+$russianYes = [string][char]0x0434
+$russianStar = '\u0437\u0432[\u0435\u0451]\u0437\u0434'
 $cases = @(
     @{ Name = 'English consent opens the repository'; Answer = 'y'; Prompt = '\bstar\b'; Opens = $true }
-    @{ Name = 'Russian consent opens the repository'; Answer = 'д'; Prompt = 'зв[её]зд'; Russian = $true; Opens = $true }
+    @{ Name = 'Russian consent opens the repository'; Answer = $russianYes; Prompt = $russianStar; Russian = $true; Opens = $true }
     @{ Name = 'refusal leaves the browser closed'; Answer = 'n'; Prompt = '\bstar\b' }
     @{ Name = 'Enter leaves the browser closed'; Answer = ''; Prompt = '\bstar\b' }
     @{ Name = 'EOF leaves the browser closed'; Answer = $null; Prompt = '\bstar\b' }
