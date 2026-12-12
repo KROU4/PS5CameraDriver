@@ -2,7 +2,7 @@
 
 GitHub Pages publishes `/docs` from `main`. English lives in `docs/index.html`
 and Russian in `docs/ru/index.html`. The two pages share their styles and
-stereo demo. There is no package manager, bundler, or build step.
+background blur preview. There is no package manager, bundler, or build step.
 
 ## Design and assets
 
@@ -14,16 +14,15 @@ the CFI-ZEY1. It is not camera output.
 - `assets/inter.css` serves the Latin and Cyrillic variable-weight subsets
   from Fontsource `@fontsource-variable/inter` 5.3.1. See
   `assets/inter-LICENSE.txt` for the license.
+- `assets/studio.webp` is the room behind the transparent portrait in
+  `assets/portrait.webp`. These generated images illustrate the effect.
 - `assets/motion.js` is the Motion 12.43.0 UMD bundle (MIT). See
-  `assets/motion-LICENSE.md`. The demo uses its short refocus transition
-  after you select an optical view. The controls work if the bundle
-  fails to load and skip animation when reduced motion is enabled.
+  `assets/motion-LICENSE.md`. The blur switch animates only the room.
+  Changes are immediate when Motion is unavailable or reduced motion is enabled.
 
 Downloads, language links, navigation, and disclosure work with regular
-HTML. With JavaScript disabled, all three depth diagrams and their
-explanations are visible. With JavaScript, the distance slider illustrates
-how disparity changes with distance while the background stays at 3 m.
-The demo uses drawn scenes and approximate geometry.
+HTML. With JavaScript disabled, the preview shows the sharp scene and its
+caption. The preview does not use a camera.
 
 ## Technical source of truth
 
@@ -51,10 +50,11 @@ encoding, and network.
 
 From the repository root, run `python -m http.server 8765 --directory docs`.
 Open `/` and `/ru/`. Check desktop and mobile layouts, download and language
-links, all three diagram buttons, slider endpoints, reduced motion, and the
-FAQ, including the link to the black-screen answer. Check both locales with
-JavaScript disabled. Run `node --check docs/assets/depth.js`,
-`node --check docs/assets/site.js`, and `git diff --check`.
+links, both blur settings using pointer and keyboard, reduced motion, and
+the FAQ, including the link to the black-screen answer. Check both locales
+with JavaScript disabled and with the Motion bundle blocked. Run
+`node --check docs/assets/depth.js`, `node --check docs/assets/site.js`, and
+`git diff --check`.
 
 Publication follows the repository's required PR check, merge, and GitHub
 Pages deployment. Verify both live URLs, the served CSS, fonts, and JavaScript after deployment.

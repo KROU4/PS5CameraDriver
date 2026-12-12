@@ -167,7 +167,7 @@
 <a class="brand" href="./"><svg viewBox="0 0 36 24" aria-hidden="true"><rect x="1" y="3" width="34" height="18" rx="9" fill="#151617"/><circle cx="11" cy="12" r="4.3" fill="#b9b9be"/><circle cx="25" cy="12" r="4.3" fill="#b9b9be"/><circle cx="10" cy="11" r="1.2" fill="#fff"/><circle cx="24" cy="11" r="1.2" fill="#fff"/></svg><span>Камера PS5 для ПК</span></a>
 <nav class="nav" aria-label="Основная навигация">
 <a href="#install">Установка</a>
-<a href="#depth">Демо глубины</a>
+<a href="#depth">Размытие фона</a>
 <a href="#faq">FAQ</a>
 </nav>
 <div class="header-actions">
@@ -266,172 +266,29 @@
 <p class="note">Установщик отдельно скачивает и проверяет прошивку Sony. На Windows можно завершить установку без интернета, а служба загрузит прошивку позже. На Linux и macOS подключитесь к интернету или положите исходную прошивку рядом с установщиком под именем <code>sony-firmware.bin</code>.</p>
 </div>
 </section>
-<section id="depth" class="depth">
-<div class="wrap">
-<div class="section-intro">
-<div>
-<span class="section-label">(Интерактивная схема)</span>
-<h2>Как камера измеряет глубину</h2>
+<section id="depth" aria-labelledby="depth-title">
+<div class="wrap depth-demo" data-depth-demo data-depth-state="sharp">
+<div class="depth-copy">
+<h2 id="depth-title">Размытие фона</h2>
+<p class="sub">По изображению с двух объективов драйвер оценивает глубину и размывает то, что за вами.</p>
+<div class="depth-controls" role="group" aria-label="Сравнение размытия фона" data-depth-controls hidden>
+<label>
+<input type="radio" name="depth-preview" value="sharp" data-depth-option checked>
+<span>Без размытия</span>
+</label>
+<label>
+<input type="radio" name="depth-preview" value="blurred" data-depth-option>
+<span>С размытием</span>
+</label>
 </div>
-<p class="sub">Близкий объект смещается между изображениями двух сенсоров сильнее, чем далёкий. По этому смещению — диспаратности — драйвер оценивает глубину.</p>
 </div>
-<div class="lab" data-depth-lab>
-<div class="depth-views">
-<div class="view-controls" role="group" aria-label="Этап обработки">
-<button type="button" disabled data-view="stereo" aria-pressed="false" aria-controls="view-stereo">Два ракурса</button>
-<button type="button" disabled data-view="depth" aria-pressed="false" aria-controls="view-depth">Карта глубины</button>
-<button type="button" disabled data-view="bokeh" aria-pressed="false" aria-controls="view-bokeh">Боке</button>
+<figure class="depth-figure">
+<div class="depth-scene" data-depth-scene role="img" aria-label="Женщина на фоне окна и полок">
+<img class="depth-background" data-depth-background src="../assets/studio.webp" alt="" loading="lazy" decoding="async">
+<img class="depth-portrait" data-depth-portrait src="../assets/portrait.webp" alt="" loading="lazy" decoding="async">
 </div>
-<figure class="view-panel" id="view-stereo" data-panel="stereo" role="group" aria-label="Два ракурса">
-<div class="stereo-pair">
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<rect width="400" height="280" fill="#d9e6f3"/>
-<rect y="205" width="400" height="75" fill="#a6b6c8"/>
-<rect x="24" y="28" width="90" height="150" rx="3" fill="#94b8d8"/>
-<path d="M69 28V178M24 100H114" stroke="#f6fbff" stroke-width="6"/>
-<rect x="278" y="35" width="95" height="74" rx="3" fill="#f3f6fa"/>
-<path d="M292 90L315 62L333 79L359 52" fill="none" stroke="#72889e" stroke-width="5"/>
-<rect x="260" y="166" width="114" height="8" fill="#526c8a"/>
-<path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
-<path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
-<path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-<g>
-<g fill="#315aa4">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-</g>
-<ellipse cx="200" cy="151" rx="43" ry="54" fill="#d6a58b"/>
-<path d="M157 151Q147 98 186 92Q239 75 243 148L225 123Q190 135 176 114Z" fill="#273749"/>
-<path d="M185 166Q200 178 214 164" stroke="#a56b63" stroke-width="3" fill="none"/>
-<path d="M173 150H188M213 150H226" stroke="#273749" stroke-width="3"/>
-</g>
-</svg>
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<rect width="400" height="280" fill="#d9e6f3"/>
-<rect y="205" width="400" height="75" fill="#a6b6c8"/>
-<rect x="24" y="28" width="90" height="150" rx="3" fill="#94b8d8"/>
-<path d="M69 28V178M24 100H114" stroke="#f6fbff" stroke-width="6"/>
-<rect x="278" y="35" width="95" height="74" rx="3" fill="#f3f6fa"/>
-<path d="M292 90L315 62L333 79L359 52" fill="none" stroke="#72889e" stroke-width="5"/>
-<rect x="260" y="166" width="114" height="8" fill="#526c8a"/>
-<path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
-<path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
-<path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-<g data-right-subject transform="translate(-22 0)">
-<g fill="#315aa4">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-</g>
-<ellipse cx="200" cy="151" rx="43" ry="54" fill="#d6a58b"/>
-<path d="M157 151Q147 98 186 92Q239 75 243 148L225 123Q190 135 176 114Z" fill="#273749"/>
-<path d="M185 166Q200 178 214 164" stroke="#a56b63" stroke-width="3" fill="none"/>
-<path d="M173 150H188M213 150H226" stroke="#273749" stroke-width="3"/>
-</g>
-</svg>
-</div>
-<svg viewBox="0 0 400 24" aria-hidden="true" class="disparity-ruler">
-<line x1="200" y1="12" x2="178" y2="12" data-disparity-line stroke="#91dce7" stroke-width="3"/>
-<circle cx="200" cy="12" r="4" fill="#91dce7"/>
-</svg>
-<figcaption>Левый / правый сенсор · выровненные ракурсы</figcaption>
+<figcaption>Иллюстрация эффекта. Камера не используется.</figcaption>
 </figure>
-<figure class="view-panel" id="view-depth" data-panel="depth" role="group" aria-label="Карта глубины">
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<rect width="400" height="280" fill="#263b55"/>
-<rect x="24" y="28" width="90" height="150" fill="#516981"/>
-<rect x="290" y="35" width="74" height="90" fill="#8497a9"/>
-<g>
-<g data-depth-subject fill="#bebebe">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-<ellipse cx="200" cy="151" rx="43" ry="54"/>
-</g>
-</g>
-</svg>
-<figcaption>Светлее — ближе · условная глубина, не данные камеры</figcaption>
-</figure>
-<figure class="view-panel" id="view-bokeh" data-panel="bokeh" role="group" aria-label="Боке">
-<svg viewBox="0 0 400 280" aria-hidden="true">
-<defs>
-<filter id="blur-ru-bokeh">
-<feGaussianBlur data-blur stdDeviation="2"/>
-</filter>
-</defs>
-<g filter="url(#blur-ru-bokeh)">
-<rect width="400" height="280" fill="#d9e6f3"/>
-<rect y="205" width="400" height="75" fill="#a6b6c8"/>
-<rect x="24" y="28" width="90" height="150" rx="3" fill="#94b8d8"/>
-<path d="M69 28V178M24 100H114" stroke="#f6fbff" stroke-width="6"/>
-<rect x="278" y="35" width="95" height="74" rx="3" fill="#f3f6fa"/>
-<path d="M292 90L315 62L333 79L359 52" fill="none" stroke="#72889e" stroke-width="5"/>
-<rect x="260" y="166" width="114" height="8" fill="#526c8a"/>
-<path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
-<path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
-<path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-</g>
-<g>
-<g fill="#315aa4">
-<path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
-</g>
-<ellipse cx="200" cy="151" rx="43" ry="54" fill="#d6a58b"/>
-<path d="M157 151Q147 98 186 92Q239 75 243 148L225 123Q190 135 176 114Z" fill="#273749"/>
-<path d="M185 166Q200 178 214 164" stroke="#a56b63" stroke-width="3" fill="none"/>
-<path d="M173 150H188M213 150H226" stroke="#273749" stroke-width="3"/>
-</g>
-</svg>
-<figcaption>Фокус следует за человеком · фон на схеме остаётся в 3 м</figcaption>
-</figure>
-<div class="distance-control">
-<div class="distance-label">
-<label for="subject-distance">Расстояние до человека</label>
-<output for="subject-distance">1,0 м</output>
-</div>
-<input id="subject-distance" type="range" disabled min="0.6" max="2" step="0.1" value="1">
-<div class="range-ends">
-<span>Ближе · 0,6 м</span>
-<span>Дальше · 2,0 м</span>
-</div>
-</div>
-</div>
-<div class="lab-copy">
-<div class="explanation" data-explanation="stereo">
-<h3>Найти одну точку дважды.</h3>
-<p>Подвигайте ползунок расстояния. В правом ракурсе человек смещается по горизонтали: чем он ближе, тем сильнее смещение. Стереоалгоритм ищет такие соответствия по изображению.</p>
-</div>
-<div class="explanation" data-explanation="depth">
-<h3>Глубина — это оценка.</h3>
-<p>Совпадения образуют карту диспаратности меньшего разрешения. Однотонные стены, отражения и перекрытые края дают ненадёжные совпадения. Драйвер отбрасывает и фильтрует их перед использованием.</p>
-</div>
-<div class="explanation" data-explanation="bokeh">
-<h3>Размытие следует за расстоянием.</h3>
-<p>Человек остаётся в фокусе. Сила размытия фона зависит от его удаления от плоскости фокуса. Фильтрация с учётом границ и композиция помогают не размывать сам объект.</p>
-</div>
-<p class="demo-note">Это упрощённая интерактивная схема, а не запись с камеры и не симуляция полного стереоалгоритма.</p>
-</div>
-</div>
-<div class="pipeline">
-<article>
-<h3>Выровнять ракурсы</h3>
-<p>Стереокалибровка исправляет вертикальное смещение и поворот перед поиском совпадений.</p>
-</article>
-<article>
-<h3>Сопоставить и проверить</h3>
-<p>Census и SGM по четырём направлениям находят диспаратность. Проверка уверенности и согласованности ракурсов отбрасывает ошибки.</p>
-</article>
-<article>
-<h3>Стабилизировать глубину</h3>
-<p>Заполнение пропусков, временное сглаживание и guided-фильтр уточняют глубину, сохраняя границы изображения.</p>
-</article>
-<article>
-<h3>Собрать изображение</h3>
-<p>Анализ объекта задаёт фокус и экспозицию. GPU соединяет резкого человека с размытым по глубине фоном.</p>
-</article>
-</div>
-<details class="engineering">
-<summary>Почему второй ракурс меньше</summary>
-<div>
-<p>Основное изображение остаётся 1920×1080. Второй сенсор передаёт 960×540 внутри упакованного потока 2448×1088. Сопоставление работает примерно в 640×360, затем guided-фильтр привязывает оценку глубины к итоговому изображению. Два полных потока 1080p60 превысили бы доступную пропускную способность USB камеры. Эта схема сохраняет полное разрешение основного кадра, используя второй ракурс для геометрии.</p>
-<p>Ближе примерно 0,5 м глубина становится менее надёжной. Прозрачные поверхности, повторяющиеся узоры и перекрытия всё ещё могут давать артефакты: это не прецизионный датчик глубины.</p>
-<a href="https://github.com/KROU4/PS5CameraDriver/blob/main/src/core/pipeline.cpp">Посмотреть код конвейера</a>
-</div>
-</details>
 </div>
 </section>
 <section id="features">
