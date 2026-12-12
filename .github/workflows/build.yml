@@ -53,7 +53,11 @@ jobs:
         shell: pwsh
         run: ./package.ps1 -NoBuild -Msi
 
-      - name: Test MSI install, cross-language upgrade and uninstall
+      - name: Test the interactive Windows ZIP star offer
+        shell: pwsh
+        run: ./tools/tests/test-install-star.ps1 -Installer dist/PS5CameraDriver/install.ps1
+
+      - name: Test MSI star offer, silent install, cross-language upgrade and uninstall
         shell: pwsh
         run: ./installer/msi/test-install.ps1 -Dist dist -Out out/msi-test
 
@@ -170,6 +174,9 @@ jobs:
           node --check docs/assets/site.js
           node --check docs/assets/depth.js
 
+      - name: Test the interactive Linux star offer
+        run: python3 -I tools/tests/test-install-star.py installer/linux/install.sh
+
       - name: Tools
         run: |
           sudo apt-get update
@@ -244,6 +251,7 @@ jobs:
           mkdir package
           unzip -q dist/PS5CameraDriver-macos.zip -d package
           bash -n package/install.sh package/uninstall.sh
+          python3 -I tools/tests/test-install-star.py package/install.sh
           python3 -I tools/tests/test-fwload.py
           /usr/bin/python3 -I tools/tests/test-fwload.py --check-lock "$EXPECTED_ARCH" \
             "/tmp/ps5camera-lock-$EXPECTED_ARCH"
@@ -261,7 +269,11 @@ jobs:
           target='/Library/Application Support/PS5Camera'
           plist=/Library/LaunchDaemons/com.ps5camera.fwload.plist
           /usr/bin/python3 -c 'import sys; assert sys.version_info >= (3, 9)'
-          sudo bash package/install.sh --bokeh off --original "$PWD/package/sony-firmware.bin"
+          sudo bash package/install.sh --bokeh off --original "$PWD/package/sony-firmware.bin" 2>&1 | tee /tmp/ps5camera-install.txt
+          if grep -Fq 'GitHub' /tmp/ps5camera-install.txt; then
+            echo 'The automated installation displayed the GitHub star offer' >&2
+            exit 1
+          fi
           plutil -lint "$plist"
           # launchd starts the process asynchronously after bootstrap returns.
           for _ in {1..10}; do

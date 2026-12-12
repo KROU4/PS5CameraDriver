@@ -1,3 +1,9 @@
+# Version 1.2.13 — 12 December 2026
+
+After a successful interactive installation on Windows, Linux or macOS, the installer offers
+to open the PS5CameraDriver repository so you can star it on GitHub. The offer is optional
+and is skipped in unattended installations.
+
 # Version 1.2.12 — 12 December 2026
 
 On Windows, `ps5cam-ctl latency` reports `sequence gaps` separately from `reported dropped frames`.

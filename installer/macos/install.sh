@@ -14,13 +14,35 @@ label=com.ps5camera.fwload
 case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in ru*) ru=1 ;; *) ru="" ;; esac
 t() { if [[ -n "$ru" ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
+open_github_repository() {
+    local url="$1"
+    [[ "${SUDO_UID:-}" =~ ^[1-9][0-9]*$ ]] || return 0
+    /bin/launchctl print "gui/$SUDO_UID" >/dev/null 2>&1 || return 0
+    /bin/launchctl asuser "$SUDO_UID" /usr/bin/sudo -n -H -u "#$SUDO_UID" -- /usr/bin/open "$url" </dev/null >/dev/null 2>&1 &
+}
+
+offer_github_star() {
+    [[ "$interactive_install" == 1 && -t 0 && -t 1 ]] || return 0
+    local answer url=https://github.com/KROU4/PS5CameraDriver
+    printf '\n%s' "$(t 'Хотите поставить звезду PS5CameraDriver на GitHub? [д/Н] ' 'Would you like to star PS5CameraDriver on GitHub? [y/N] ')"
+    read -r answer || return 0
+    case "$answer" in
+        [Yy]|[Yy][Ee][Ss]|Д|д|Да|да|дА|ДА)
+            printf '%s\n' "$url"
+            open_github_repository "$url" || true
+            ;;
+    esac
+}
+
 usage() { echo "$(t 'Использование' 'Usage'): sudo bash install.sh [--bokeh on|off] [--original SONY_FIRMWARE.bin]" >&2; exit 2; }
 bokeh=ask
+interactive_install=1
 original=""
 answer=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --bokeh)
+            interactive_install=0
             bokeh="${2:-}"
             [[ "$bokeh" == on || "$bokeh" == off ]] || { echo "--bokeh $(t 'принимает on или off' 'takes on or off')" >&2; exit 2; }
             shift 2 ;;
@@ -113,3 +135,4 @@ launchctl bootstrap system "$plist"
 echo
 echo "$(t 'Готово: PS5 HD Camera без боке. Подключите камеру и выберите' 'Done: PS5 HD Camera without bokeh. Plug the camera in and choose') \"USB Camera-OV580\" $(t 'в приложении.' 'in your program.')"
 echo "$(t 'Журнал' 'Log'): /Library/Logs/PS5Camera.log. $(t 'Удаление' 'Uninstall'): sudo bash \"$target/uninstall.sh\""
+offer_github_star
