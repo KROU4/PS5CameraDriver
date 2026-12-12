@@ -27,6 +27,30 @@ bokeh_state=(/var/lib/ps5cam /var/lib/private/ps5cam /var/cache/ps5cam /var/cach
 case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in ru*) ru=1 ;; *) ru="" ;; esac
 t() { if [[ -n "$ru" ]]; then printf '%s' "$1"; else printf '%s' "$2"; fi; }
 
+open_github_repository() {
+    local url="$1"
+    [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" && "${SUDO_UID:-}" =~ ^[1-9][0-9]*$ ]] || return 0
+    local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$SUDO_UID}"
+    local desktop_env=("XDG_RUNTIME_DIR=$runtime_dir" "DBUS_SESSION_BUS_ADDRESS=${DBUS_SESSION_BUS_ADDRESS:-unix:path=$runtime_dir/bus}")
+    if [[ -n "${DISPLAY:-}" ]]; then desktop_env+=("DISPLAY=$DISPLAY"); fi
+    if [[ -n "${WAYLAND_DISPLAY:-}" ]]; then desktop_env+=("WAYLAND_DISPLAY=$WAYLAND_DISPLAY"); fi
+    if [[ -n "${XAUTHORITY:-}" ]]; then desktop_env+=("XAUTHORITY=$XAUTHORITY"); fi
+    sudo -n -H -u "#$SUDO_UID" -- env "${desktop_env[@]}" xdg-open "$url" </dev/null >/dev/null 2>&1 &
+}
+
+offer_github_star() {
+    [[ "$interactive_install" == 1 && -t 0 && -t 1 ]] || return 0
+    local answer url=https://github.com/KROU4/PS5CameraDriver
+    printf '\n%s' "$(t 'Хотите поставить звезду PS5CameraDriver на GitHub? [д/Н] ' 'Would you like to star PS5CameraDriver on GitHub? [y/N] ')"
+    read -r answer || return 0
+    case "$answer" in
+        [Yy]|[Yy][Ee][Ss]|Д|д|Да|да|дА|ДА)
+            printf '%s\n' "$url"
+            open_github_repository "$url" || true
+            ;;
+    esac
+}
+
 # PCI vendor ids of the graphics cards (0x1002 AMD, 0x8086 Intel, 0x10de NVIDIA).
 has_gpu() { grep -qsix "$1" /sys/class/drm/card*/device/vendor; }
 
@@ -202,6 +226,7 @@ EOF
     systemctl daemon-reload
     if ! systemctl enable --now ps5camera-bokeh.service; then
         echo "    $(t 'служба не запустилась:' 'the service did not start:') journalctl -u ps5camera-bokeh" >&2
+        interactive_install=0
     fi
 }
 
@@ -227,11 +252,13 @@ remove_bokeh() {
 
 usage() { echo "$(t 'Использование' 'Usage'): sudo bash install.sh [--bokeh on|off] [--original SONY_FIRMWARE.bin]" >&2; exit 2; }
 bokeh=ask
+interactive_install=1
 original=""
 answer=""
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --bokeh)
+            interactive_install=0
             bokeh="${2:-}"
             [[ "$bokeh" == on || "$bokeh" == off ]] || { echo "--bokeh $(t 'принимает on или off' 'takes on or off')" >&2; exit 2; }
             shift 2 ;;
@@ -374,3 +401,4 @@ else
     echo "\"USB Camera-OV580\"; $(t 'формат 1920x1080, 30 или 60 к/с). Журнал' 'format 1920x1080, 30 or 60 fps). Log'): journalctl -u ps5camera-fwload"
 fi
 echo "$(t 'Удаление' 'Uninstall'): sudo bash $target/uninstall.sh"
+offer_github_star
