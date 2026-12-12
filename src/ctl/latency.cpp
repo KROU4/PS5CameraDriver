@@ -152,6 +152,7 @@ struct Measurements {
     ps5cam::latency::Series gpu;
     ps5cam::latency::Series readWait;
     ps5cam::latency::Series deliveryGap;
+    ps5cam::latency::SequenceGaps sequenceGaps;
     uint64_t dropped = 0;
     size_t droppedSamples = 0;
 };
@@ -166,6 +167,7 @@ void Add(Measurements* all, const ps5cam::SampleLatency& sample, double readWait
     if (sample.gpuMs) all->gpu.Add(*sample.gpuMs);
     all->readWait.Add(readWait);
     if (gap) all->deliveryGap.Add(*gap);
+    all->sequenceGaps.Add(sample.sequence);
     if (sample.dropped) {
         all->dropped += *sample.dropped;
         ++all->droppedSamples;
@@ -347,5 +349,12 @@ int RunLatency(int argc, wchar_t** argv)
             static_cast<unsigned long long>(measurements.dropped), measurements.droppedSamples);
     else
         std::printf("reported dropped frames  unavailable\n");
+    const size_t comparablePairs = measurements.sequenceGaps.Pairs();
+    const auto totalPairs = measured - 1;
+    if (comparablePairs)
+        std::printf("%-24s %llu (pairs=%zu/%u)\n", "sequence gaps",
+            static_cast<unsigned long long>(measurements.sequenceGaps.Missing()), comparablePairs, totalPairs);
+    else
+        std::printf("%-24s unavailable (pairs=0/%u)\n", "sequence gaps", totalPairs);
     return 0;
 }
