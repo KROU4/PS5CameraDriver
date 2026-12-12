@@ -2,4 +2,5 @@
 <WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="en-US" Codepage="1252">
   <String Id="Language" Value="1033" />
   <String Id="Downgrade" Value="A newer version of PS5 HD Camera is already installed." />
+  <String Id="GitHubStar" Value="Open GitHub to star PS5CameraDriver" />
 </WixLocalization>

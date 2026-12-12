@@ -52,9 +52,73 @@ $files = 'ps5cam-vcam.dll', 'ps5cam-dmft.dll', 'ps5cam-svc.exe', 'ps5cam-ctl.exe
 # Subject of the per-computer certificate that signs the boot driver's catalog (uninstall.ps1 too).
 $signerSubject = 'CN=PS5 Camera driver signer (this computer only)'
 $russian = (Get-UICulture).TwoLetterISOLanguageName -eq 'ru'
+$interactiveConsole = $Host.Name -eq 'ConsoleHost' -and [Environment]::UserInteractive -and
+    -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected
 
 function T([string]$ru, [string]$en) { if ($script:russian) { $ru } else { $en } }
 function Step($text) { Write-Host "==> $text" -ForegroundColor Cyan }
+function Open-GitHubRepository([string]$url) {
+    # SWC_DESKTOP selects the existing Explorer desktop.
+    $desktop = (New-Object -ComObject Shell.Application).Windows().Item([uint32]8)
+    if (-not $desktop -or -not $desktop.HWND) { return }
+
+    # The desktop shell itself can run elevated, for example when UAC is disabled.
+    if (-not ('PS5CameraDesktop' -as [type])) {
+        Add-Type @'
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
+public static class PS5CameraDesktop
+{
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr window, out int processId);
+
+    [DllImport("advapi32.dll")]
+    private static extern bool OpenProcessToken(IntPtr process, uint access, out SafeAccessTokenHandle token);
+
+    [DllImport("advapi32.dll")]
+    private static extern bool GetTokenInformation(SafeAccessTokenHandle token, int informationClass,
+        out int elevated, int size, out int written);
+
+    public static bool IsUnelevated(IntPtr window)
+    {
+        const uint TokenQuery = 0x0008;
+        const int TokenElevation = 20;
+        int processId;
+        if (GetWindowThreadProcessId(window, out processId) == 0) return false;
+        using (var process = Process.GetProcessById(processId))
+        {
+            SafeAccessTokenHandle token;
+            if (!OpenProcessToken(process.Handle, TokenQuery, out token)) return false;
+            using (token)
+            {
+                int elevated, written;
+                return GetTokenInformation(token, TokenElevation, out elevated, sizeof(int), out written)
+                    && elevated == 0;
+            }
+        }
+    }
+}
+'@
+    }
+    if ([PS5CameraDesktop]::IsUnelevated([IntPtr]$desktop.HWND)) {
+        $desktop.Document.Application.ShellExecute($url, '', '', 'open', 1)
+    }
+}
+function Offer-GitHubStar {
+    if ($FromMsi -or $Yes -or $NoPause -or -not $interactiveConsole) { return }
+    try {
+        Write-Host ''
+        $prompt = T 'Хотите поставить звезду PS5CameraDriver на GitHub? [д/Н]' 'Would you like to star PS5CameraDriver on GitHub? [y/N]'
+        $answer = ([string](Read-Host $prompt)).Trim()
+        if ($answer -notin 'y', 'yes', 'д', 'да') { return }
+        $url = 'https://github.com/KROU4/PS5CameraDriver'
+        Write-Host $url
+        Open-GitHubRepository $url
+    } catch { } # Optional, including when input closes or the desktop shell is unavailable.
+}
 # Runs a console tool; its stderr is diagnostics, not a script error. Returns the exit code.
 function Run([string]$exe, [string[]]$arguments) {
     $old = $ErrorActionPreference
@@ -71,7 +135,12 @@ function Finish($code) {
             Remove-Item $transcript -Force -ErrorAction SilentlyContinue
         } else { Write-Host "    log: $transcript" }
     }
-    if (-not $NoPause) { Write-Host ''; Read-Host (T 'Нажмите Enter, чтобы закрыть окно' 'Press Enter to close this window') | Out-Null }
+    if (-not $NoPause -and $interactiveConsole) {
+        try {
+            Write-Host ''
+            Read-Host (T 'Нажмите Enter, чтобы закрыть окно' 'Press Enter to close this window') | Out-Null
+        } catch { } # Input may have closed while setup was running.
+    }
     exit $code
 }
 function Remove-BootDriver {
@@ -137,7 +206,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     if ($VirtualCamera) { $argList += '-VirtualCamera' }
     if ($KeepRawCamera) { $argList += '-KeepRawCamera' }
     if ($Yes) { $argList += '-Yes' }
-    if ($NoPause) { $argList += '-NoPause' }
+    if ($NoPause -or -not $interactiveConsole) { $argList += '-NoPause' }
     if ($Log) { $argList += @('-Log', "`"$Log`"") }
     if ($transcript) { Stop-Transcript | Out-Null }
     Start-Process powershell.exe -Verb RunAs -ArgumentList $argList
@@ -414,6 +483,7 @@ try {
         Write-Host ("  & `"$ctl`" set mode 0    " + (T '(с боке)' '(with bokeh)'))
         Write-Host ("  & `"$ctl`" set mode 1    " + (T '(без боке)' '(without bokeh)'))
     }
+    Offer-GitHubStar
     Finish 0
 } catch {
     Write-Host ''
