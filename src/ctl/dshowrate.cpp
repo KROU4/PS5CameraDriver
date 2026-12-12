@@ -45,19 +45,30 @@ void FreeMediaType(AM_MEDIA_TYPE* media)
     CoTaskMemFree(media);
 }
 
-bool IsFullHd(const AM_MEDIA_TYPE& media, REFGUID subtype)
+bool IsCaptureOutputPin(IPin& pin)
+{
+    PIN_DIRECTION direction;
+    if (pin.QueryDirection(&direction) != S_OK || direction != PINDIR_OUTPUT) return false;
+
+    ComPtr<IKsPropertySet> properties;
+    if (FAILED(pin.QueryInterface(IID_PPV_ARGS(&properties)))) return false;
+    GUID category{};
+    DWORD returned = 0;
+    return properties->Get(AMPROPSETID_Pin, AMPROPERTY_PIN_CATEGORY, nullptr, 0,
+                           &category, sizeof(category), &returned) == S_OK &&
+           category == PIN_CATEGORY_CAPTURE;
+}
+
+bool IsVideoFormat(const AM_MEDIA_TYPE& media, REFGUID subtype)
 {
     if (media.majortype != MEDIATYPE_Video || media.subtype != subtype || !media.pbFormat) return false;
-    const BITMAPINFOHEADER* bitmap = nullptr;
-    if (media.formattype == FORMAT_VideoInfo && media.cbFormat >= sizeof(VIDEOINFOHEADER))
-        bitmap = &reinterpret_cast<const VIDEOINFOHEADER*>(media.pbFormat)->bmiHeader;
-    if (media.formattype == FORMAT_VideoInfo2 && media.cbFormat >= sizeof(VIDEOINFOHEADER2))
-        bitmap = &reinterpret_cast<const VIDEOINFOHEADER2*>(media.pbFormat)->bmiHeader;
-    return bitmap && bitmap->biWidth == 1920 && (bitmap->biHeight == 1080 || bitmap->biHeight == -1080);
+    return (media.formattype == FORMAT_VideoInfo && media.cbFormat >= sizeof(VIDEOINFOHEADER)) ||
+           (media.formattype == FORMAT_VideoInfo2 && media.cbFormat >= sizeof(VIDEOINFOHEADER2));
 }
 
 std::optional<std::uint32_t> FindRate(IBaseFilter& camera, REFGUID subtype, unsigned fps)
 {
+    using ps5cam::dshow::AcceptsFullHd;
     using ps5cam::dshow::CompatibleRate;
     using ps5cam::dshow::kRateScale;
 
@@ -66,10 +77,9 @@ std::optional<std::uint32_t> FindRate(IBaseFilter& camera, REFGUID subtype, unsi
     std::optional<std::uint32_t> fallback;
     ComPtr<IPin> pin;
     while (pins->Next(1, pin.ReleaseAndGetAddressOf(), nullptr) == S_OK) {
-        PIN_DIRECTION direction;
+        const bool capturePin = IsCaptureOutputPin(*pin.Get());
         ComPtr<IAMStreamConfig> config;
-        if (FAILED(pin->QueryDirection(&direction)) || direction != PINDIR_OUTPUT || FAILED(pin.As(&config)))
-            continue;
+        if (!capturePin || FAILED(pin.As(&config))) continue;
         int count = 0, size = 0;
         if (FAILED(config->GetNumberOfCapabilities(&count, &size)) ||
             size < static_cast<int>(sizeof(VIDEO_STREAM_CONFIG_CAPS)))
@@ -79,9 +89,12 @@ std::optional<std::uint32_t> FindRate(IBaseFilter& camera, REFGUID subtype, unsi
             AM_MEDIA_TYPE* media = nullptr;
             const HRESULT hr = config->GetStreamCaps(i, &media, buffer.data());
             const std::unique_ptr<AM_MEDIA_TYPE, decltype(&FreeMediaType)> type(media, FreeMediaType);
-            if (hr != S_OK || !type || !IsFullHd(*type, subtype)) continue;
+            if (hr != S_OK || !type || !IsVideoFormat(*type, subtype)) continue;
             VIDEO_STREAM_CONFIG_CAPS caps{};
             std::memcpy(&caps, buffer.data(), sizeof(caps));
+            if (!AcceptsFullHd(capturePin, caps.MinOutputSize.cx, caps.MinOutputSize.cy,
+                               caps.MaxOutputSize.cx, caps.MaxOutputSize.cy))
+                continue;
             const auto rate = CompatibleRate(fps, caps.MinFrameInterval, caps.MaxFrameInterval);
             if (rate == fps * kRateScale) return rate;
             if (rate && !fallback) fallback = rate;
@@ -118,7 +131,8 @@ int DShowRateCommand(int argc, wchar_t** argv)
     CoUninitialize();
 
     if (hr == S_FALSE) {
-        std::fprintf(stderr, "PS5 Camera was not found in DirectShow.\n");
+        std::fprintf(stderr, "PS5 Camera was not found in DirectShow. dshow-rate requires the PS5 Camera device "
+                             "(device MFT). The optional virtual camera is unsupported.\n");
     } else if (FAILED(hr)) {
         std::fprintf(stderr, "Could not query PS5 Camera in DirectShow (0x%08lX).\n",
             static_cast<unsigned long>(hr));

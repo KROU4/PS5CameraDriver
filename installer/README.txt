@@ -120,7 +120,8 @@ Troubleshooting
     "C:\Program Files\PS5Camera\ps5cam-ctl.exe" doctor --no-capture
   For a brief live check, close other camera apps first and run doctor without --no-capture.
   The report includes frame timing and dark frames. No video is saved.
-- If FFmpeg rejects -framerate 60, omit it or use the value printed by
+- With the default PS5 Camera device (Device MFT), if FFmpeg rejects -framerate 60,
+  omit it or use the value printed by
     "C:\Program Files\PS5Camera\ps5cam-ctl.exe" dshow-rate 60 nv12
   For -pixel_format yuyv422 use dshow-rate 60 yuy2.
 - Video timing (1.2.9+): close other camera apps, then run

@@ -8,6 +8,11 @@ namespace ps5cam::dshow {
 
 inline constexpr std::uint32_t kRateScale = 10'000;
 
+inline constexpr bool AcceptsFullHd(bool capturePin, long minWidth, long minHeight, long maxWidth, long maxHeight)
+{
+    return capturePin && minWidth <= 1920 && 1920 <= maxWidth && minHeight <= 1080 && 1080 <= maxHeight;
+}
+
 inline std::optional<std::uint32_t> CompatibleRate(unsigned nominalFps, std::int64_t minInterval,
                                                    std::int64_t maxInterval)
 {

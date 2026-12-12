@@ -96,17 +96,28 @@ a measurement. If you try it on other hardware, please share the frame rate and 
 
 In PowerShell, check the installed versions, service and camera connection without opening the
 camera. For a live check, close other camera apps and omit `--no-capture`. The test opens the
-camera briefly and reports frame timing and dark frames without saving video.
+camera briefly and reports frame timing and dark frames. The diagnostic tool saves no video.
+Opening the stream can update the driver's usual logs, status and calibration.
 
 ```powershell
 $ctl = "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe"
 & $ctl doctor --no-capture
 ```
 
+Exit code 2 flags an installation, service or device issue, even if the video test succeeds.
+Code 3 indicates a capture error or timeout. Code 4 means most samples were nearly black.
+Use `& $ctl doctor --help` for all exit codes.
+
 By default, the driver offers 1080p60. If an app requires 720p or 30 fps, close all camera apps
 and run `& $ctl set fullhdonly 0`. Use `& $ctl set fullhdonly 1` to restore the default.
 
-### FFmpeg on Windows
+### OBS and FFmpeg on Windows
+
+These steps and the `dshow-rate` command use the default **PS5 Camera** device (Device MFT).
+The optional `-VirtualCamera` installation exposes a separate device.
+
+In OBS Studio, use **Video Capture Device → PS5 Camera**. With the canvas set to 60 fps,
+**Match Output FPS** works for NV12 and YUY2.
 
 For 1080p60, let FFmpeg choose the frame rate. Some versions reject `-framerate 60` because
 Windows and FFmpeg round the same frame interval differently. If you need to specify a rate,

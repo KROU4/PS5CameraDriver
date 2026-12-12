@@ -4,8 +4,8 @@ On Windows, run `ps5cam-ctl doctor` to check the installed components, service, 
 and a short live sample. Use `doctor --no-capture` to keep the camera closed. The live report
 helps locate delays and identify a persistently dark picture without saving frames.
 
-`ps5cam-ctl dshow-rate 60` returns the frame rate to pass to FFmpeg for the camera's 1080p
-DirectShow mode. This handles the one-tick rounding difference that can make FFmpeg reject
+For the default Windows installation (Device MFT), `ps5cam-ctl dshow-rate 60` returns the rate
+to pass to FFmpeg for 1080p. This handles the one-tick rounding difference that can make FFmpeg reject
 an explicit 60 fps request. Applications that select the rate automatically need no changes.
 
 After a successful interactive installation on Windows, Linux or macOS, the installer offers

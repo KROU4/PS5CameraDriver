@@ -432,10 +432,8 @@ DeviceReport ReportDevice()
         const bool hidden = ps5cam::IsPhysicalCameraHidden();
         std::printf("physical camera visibility: %s\n", hidden ? "hidden from apps" : "visible");
         std::printf("device MFT: %s\n", mft ? "attached" : "not detected on all camera interfaces");
-        DWORD configuredMft = 0, size = sizeof(configuredMft);
-        const LSTATUS serviceSetting = RegGetValueW(HKEY_LOCAL_MACHINE, ps5cam::kRegServiceKey, L"UseDeviceMft",
-            RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, nullptr, &configuredMft, &size);
-        if (serviceSetting == ERROR_SUCCESS && ((configuredMft != 0) != mft)) {
+        const auto configuredMft = ps5cam::doctor::ReadConfiguredDeviceMft();
+        if (configuredMft && *configuredMft != mft) {
             std::puts("camera issue: active device MFT attachment differs from the service setting");
             problemFound = true;
         }
@@ -494,6 +492,15 @@ int CaptureWithDeadline(const std::wstring& module)
 }
 
 }  // namespace
+
+std::optional<bool> ps5cam::doctor::ReadConfiguredDeviceMft()
+{
+    DWORD configuredMft = 0, size = sizeof(configuredMft);
+    const LSTATUS status = RegGetValueW(HKEY_LOCAL_MACHINE, ps5cam::kRegServiceKey, L"UseDeviceMft",
+        RRF_RT_REG_DWORD | RRF_SUBKEY_WOW6464KEY, nullptr, &configuredMft, &size);
+    if (status != ERROR_SUCCESS) return std::nullopt;
+    return configuredMft != 0;
+}
 
 int RunDoctor(int argc, wchar_t** argv)
 {

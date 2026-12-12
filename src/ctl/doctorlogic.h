@@ -41,6 +41,14 @@ inline Arguments ParseArguments(int argc, wchar_t* const* argv)
     return Arguments::Invalid;
 }
 
+// Read the explicitly configured mode, if available.
+std::optional<bool> ReadConfiguredDeviceMft();
+
+constexpr bool AllowsRawCapture(std::optional<bool> configuredDeviceMft, bool physicalCameraHidden)
+{
+    return configuredDeviceMft != false && !physicalCameraHidden;
+}
+
 struct BlackFrames {
     unsigned inspected = 0, nearBlack = 0;
 

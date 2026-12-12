@@ -62,6 +62,20 @@ void CheckArguments()
     Check(ParseArguments(2, extraArgs) == Arguments::Invalid, "rejects arguments after no-capture");
 }
 
+void CheckRawCaptureFallback()
+{
+    Check(!AllowsRawCapture(false, false),
+        "rejects a visible raw camera when the virtual camera is configured");
+    Check(AllowsRawCapture(true, false),
+        "allows a visible raw camera as a fallback in device MFT mode");
+    Check(AllowsRawCapture(std::nullopt, false),
+        "allows a visible raw camera as a fallback without a device MFT setting");
+    Check(!AllowsRawCapture(true, true),
+        "rejects a hidden raw camera in device MFT mode");
+    Check(!AllowsRawCapture(std::nullopt, true),
+        "rejects a hidden raw camera without a device MFT setting");
+}
+
 void CheckBlackFrames()
 {
     BlackFrames frames;
@@ -152,6 +166,7 @@ int main()
 {
     CheckVersionParsing();
     CheckArguments();
+    CheckRawCaptureFallback();
     CheckBlackFrames();
     CheckDelayTail();
     CheckDeviceDelayTail();

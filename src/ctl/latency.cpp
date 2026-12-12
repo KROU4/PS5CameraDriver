@@ -397,7 +397,9 @@ bool IsVirtualPs5Camera(const wchar_t* link)
 HRESULT OpenDoctorCamera(MediaSource* source, bool* processed)
 {
     const std::wstring physical = ps5cam::FindPhysicalCameraLink();
-    if (ps5cam::IsDeviceMftSet()) {
+    const auto configuredMft = ps5cam::doctor::ReadConfiguredDeviceMft();
+    const bool configuredVirtualCamera = configuredMft == false;
+    if (!configuredVirtualCamera && ps5cam::IsDeviceMftSet()) {
         *processed = true;
         std::puts("capture endpoint: physical PS5 Camera with device MFT");
         return OpenCameraLink(physical, source);
@@ -428,8 +430,10 @@ HRESULT OpenDoctorCamera(MediaSource* source, bool* processed)
         std::puts("capture endpoint: PS5 Camera virtual camera");
         return OpenCameraLink(virtualLink, source);
     }
-    if (ps5cam::IsPhysicalCameraHidden()) {
-        std::puts("capture endpoint: the PS5 Camera virtual camera could not be verified and the physical camera is hidden");
+    if (!ps5cam::doctor::AllowsRawCapture(configuredMft, ps5cam::IsPhysicalCameraHidden())) {
+        std::puts(configuredVirtualCamera ?
+            "capture endpoint: the configured PS5 Camera virtual camera could not be verified" :
+            "capture endpoint: the PS5 Camera virtual camera could not be verified and the physical camera is hidden");
         return HRESULT_FROM_WIN32(ERROR_DEVICE_NOT_CONNECTED);
     }
     std::puts("capture endpoint: physical PS5 Camera (no verified PS5 processing endpoint)");

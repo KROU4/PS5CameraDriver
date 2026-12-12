@@ -17,7 +17,23 @@ void Check(bool result, const char* text)
 
 int main()
 {
+    using ps5cam::dshow::AcceptsFullHd;
     using ps5cam::dshow::CompatibleRate;
+
+    Check(AcceptsFullHd(true, 1920, 1080, 1920, 1080),
+        "accepts a capture pin fixed at 1920x1080");
+    Check(AcceptsFullHd(true, 1280, 720, 3840, 2160),
+        "accepts a capture pin whose size range contains 1920x1080");
+    Check(!AcceptsFullHd(false, 1920, 1080, 1920, 1080),
+        "rejects a preview or still pin even when it supports 1920x1080");
+    Check(!AcceptsFullHd(true, 1921, 1080, 3840, 1080),
+        "rejects 1920x1080 when the minimum width exceeds 1920");
+    Check(!AcceptsFullHd(true, 1280, 1080, 1919, 1080),
+        "rejects 1920x1080 when the maximum width is below 1920");
+    Check(!AcceptsFullHd(true, 1920, 1081, 1920, 2160),
+        "rejects 1920x1080 when the minimum height exceeds 1080");
+    Check(!AcceptsFullHd(true, 1920, 720, 1920, 1079),
+        "rejects 1920x1080 when the maximum height is below 1080");
 
     Check(CompatibleRate(60, 166666, 166667) == 600000u,
         "keeps exactly 60 fps when both nearest intervals are allowed");
