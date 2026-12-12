@@ -47,7 +47,10 @@ body:
     id: status
     attributes:
       label: Camera status on Windows / Состояние камеры в Windows
-      description: 'PowerShell: `& "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe" status`'
+      description: >-
+        In PowerShell, run `& "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe" doctor --no-capture`
+        (1.2.13+). For older versions use `status`.
+        В PowerShell выполните команду выше. Она не включает камеру. Для старых версий используйте `status`.
       render: text
   - type: textarea
     id: logs

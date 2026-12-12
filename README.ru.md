@@ -93,6 +93,39 @@ Camera Frame Server, где работает эффект), остальное �
 попробуете на другом железе, поделитесь частотой кадров и временем видеокарты из `ps5cam-ctl status`
 в [Discussions](https://github.com/KROU4/PS5CameraDriver/discussions).
 
+### Проверка установки в Windows
+
+Команда PowerShell проверит версии установленных компонентов, службу и подключение
+устройства, не включая камеру. Для проверки видеопотока закройте другие приложения камеры
+и уберите `--no-capture`. Утилита ненадолго включит камеру, измерит задержки и проверит,
+не остаётся ли изображение тёмным. Видео на диск не записывается.
+
+```powershell
+$ctl = "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe"
+& $ctl doctor --no-capture
+```
+
+По умолчанию драйвер предлагает 1080p60. Если приложению нужны 720p или 30 к/с, закройте
+все приложения камеры и выполните `& $ctl set fullhdonly 0`. Вернуть исходный режим
+можно командой `& $ctl set fullhdonly 1`.
+
+### FFmpeg в Windows
+
+Для 1080p60 оставьте автоматический выбор частоты. Некоторые версии FFmpeg отклоняют
+`-framerate 60` из-за разницы в округлении длительности кадра в Windows и FFmpeg.
+Если частоту нужно задать явно, утилита подберёт значение по формату DirectShow.
+Этот пример для PowerShell читает 120 кадров без записи в файл.
+
+```powershell
+$ctl = "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe"
+$fps = & $ctl dshow-rate 60 nv12
+if ($LASTEXITCODE -eq 0) {
+    ffmpeg -f dshow -pixel_format nv12 -video_size 1920x1080 -framerate $fps -i "video=PS5 Camera" -frames:v 120 -f null -
+}
+```
+
+Для YUY2 используйте `dshow-rate 60 yuy2` и параметр FFmpeg `-pixel_format yuyv422`.
+
 ### Измерение задержки видео в Windows
 
 Начиная с версии 1.2.9, закройте остальные программы, использующие камеру, и выполните:

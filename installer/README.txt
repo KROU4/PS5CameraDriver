@@ -116,6 +116,13 @@ Troubleshooting
 - Logs: %ProgramData%\PS5Camera\dmft.log (video; vcam.log with -VirtualCamera) and
   %ProgramData%\PS5Camera\service\service.log (service).
 - Status: "C:\Program Files\PS5Camera\ps5cam-ctl.exe" status
+- Check installed files, service and connection without opening the camera:
+    "C:\Program Files\PS5Camera\ps5cam-ctl.exe" doctor --no-capture
+  For a brief live check, close other camera apps first and run doctor without --no-capture.
+  The report includes frame timing and dark frames. No video is saved.
+- If FFmpeg rejects -framerate 60, omit it or use the value printed by
+    "C:\Program Files\PS5Camera\ps5cam-ctl.exe" dshow-rate 60 nv12
+  For -pixel_format yuyv422 use dshow-rate 60 yuy2.
 - Video timing (1.2.9+): close other camera apps, then run
   "C:\Program Files\PS5Camera\ps5cam-ctl.exe" latency 360 0 latency.csv
   Measures 360 frames after 30 warm-up frames at 1080p60, using the current settings.

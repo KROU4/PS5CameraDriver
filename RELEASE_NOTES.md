@@ -1,5 +1,13 @@
 # Version 1.2.13 — 12 December 2026
 
+On Windows, run `ps5cam-ctl doctor` to check the installed components, service, USB connection
+and a short live sample. Use `doctor --no-capture` to keep the camera closed. The live report
+helps locate delays and identify a persistently dark picture without saving frames.
+
+`ps5cam-ctl dshow-rate 60` returns the frame rate to pass to FFmpeg for the camera's 1080p
+DirectShow mode. This handles the one-tick rounding difference that can make FFmpeg reject
+an explicit 60 fps request. Applications that select the rate automatically need no changes.
+
 After a successful interactive installation on Windows, Linux or macOS, the installer offers
 to open the PS5CameraDriver repository so you can star it on GitHub. The offer is optional
 and is skipped in unattended installations.

@@ -115,6 +115,13 @@
 - Журналы: %ProgramData%\PS5Camera\dmft.log (видео; vcam.log при -VirtualCamera) и
   %ProgramData%\PS5Camera\service\service.log (служба).
 - Состояние: "C:\Program Files\PS5Camera\ps5cam-ctl.exe" status
+- Проверка версий, службы и подключения без включения камеры:
+    "C:\Program Files\PS5Camera\ps5cam-ctl.exe" doctor --no-capture
+  Для проверки видео закройте другие приложения камеры и запустите doctor без --no-capture.
+  В отчёте появятся задержки и сведения о тёмных кадрах. Видео не сохраняется.
+- Если FFmpeg отклоняет -framerate 60, уберите параметр или подставьте значение из команды
+    "C:\Program Files\PS5Camera\ps5cam-ctl.exe" dshow-rate 60 nv12
+  Для -pixel_format yuyv422 используйте dshow-rate 60 yuy2.
 - Задержка видео (1.2.9+): закройте остальные приложения камеры и запустите
   "C:\Program Files\PS5Camera\ps5cam-ctl.exe" latency 360 0 latency.csv
   После 30 кадров прогрева измеряет 360 кадров в 1080p60 с текущими настройками.
