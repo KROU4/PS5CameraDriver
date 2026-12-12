@@ -1,9 +1,12 @@
 # End-to-end MSI test for a disposable, elevated Windows machine (GitHub Actions or Windows
 # Sandbox). Installs the English package, changes a user setting, upgrades with the Russian package
 # of the same version, and removes it again. Logs survive the removal under -Out.
+# -InspectOnly reads the built databases without running Windows Installer.
+[CmdletBinding(DefaultParameterSetName = 'Integration')]
 param(
     [Parameter(Mandatory = $true)][string]$Dist,
-    [Parameter(Mandatory = $true)][string]$Out
+    [Parameter(Mandatory = $true, ParameterSetName = 'Integration')][string]$Out,
+    [Parameter(Mandatory = $true, ParameterSetName = 'Inspection')][switch]$InspectOnly
 )
 
 Set-StrictMode -Version 2.0
@@ -20,19 +23,24 @@ function Assert-True([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
-function Get-MsiProperty([string]$Path, [string]$Name) {
+function Get-MsiRows([string]$Path, [string]$Query, [string[]]$Columns) {
     $installer = New-Object -ComObject WindowsInstaller.Installer
     $database = $null
     $view = $null
     $record = $null
     try {
         $database = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($Path, 0))
-        $query = "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='$Name'"
-        $view = $database.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $database, @($query))
+        $view = $database.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $database, @($Query))
         $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null) | Out-Null
-        $record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)
-        if (-not $record) { throw "MSI property $Name is absent in $Path" }
-        return [string]$record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, 1)
+        while ($null -ne ($record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null))) {
+            $row = [ordered]@{}
+            for ($i = 0; $i -lt $Columns.Count; $i++) {
+                $row[$Columns[$i]] = [string]$record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, ($i + 1))
+            }
+            [pscustomobject]$row
+            [void][Runtime.InteropServices.Marshal]::FinalReleaseComObject($record)
+            $record = $null
+        }
     } finally {
         foreach ($object in $record, $view, $database, $installer) {
             if ($null -ne $object -and [Runtime.InteropServices.Marshal]::IsComObject($object)) {
@@ -40,6 +48,74 @@ function Get-MsiProperty([string]$Path, [string]$Name) {
             }
         }
     }
+}
+
+function Get-MsiProperty([string]$Path, [string]$Name) {
+    $rows = @(Get-MsiRows $Path "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='$Name'" @('Value'))
+    Assert-True ($rows.Count -eq 1) "MSI property $Name is absent in $Path"
+    return $rows[0].Value
+}
+
+function Assert-OptionalGitHubStar([string]$Path, [string]$LocalizedStar) {
+    $checkboxProperty = 'WIXUI_EXITDIALOGOPTIONALCHECKBOX'
+    $labelProperty = "${checkboxProperty}TEXT"
+    $interactiveInstall = 'NOT Installed AND NOT REMOVE AND NOT REINSTALL AND ACTION = "INSTALL" AND UILevel = 5'
+    $labelActions = @(Get-MsiRows $Path "SELECT ``Action``, ``Target`` FROM ``CustomAction`` WHERE ``Source``='$labelProperty' AND ``Type``=51" @('Action', 'Target'))
+    Assert-True ($labelActions.Count -eq 1) "Missing GitHub label action in $Path"
+    $label = $labelActions[0].Target
+    Assert-True ($label -match 'GitHub' -and $label -match $LocalizedStar) "Unexpected localized checkbox label in ${Path}: $label"
+    $labelAction = $labelActions[0].Action
+    $labelSequence = @(Get-MsiRows $Path "SELECT ``Condition`` FROM ``InstallUISequence`` WHERE ``Action``='$labelAction'" @('Condition'))
+    Assert-True ($labelSequence.Count -eq 1 -and $labelSequence[0].Condition -eq $interactiveInstall) "GitHub label is not limited to interactive install in $Path"
+    $initialLabel = @(Get-MsiRows $Path "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='$labelProperty'" @('Value'))
+    Assert-True ($initialLabel.Count -eq 0) "GitHub checkbox label is set outside the interactive install in $Path"
+    $initialValue = @(Get-MsiRows $Path "SELECT ``Value`` FROM ``Property`` WHERE ``Property``='$checkboxProperty'" @('Value'))
+    Assert-True ($initialValue.Count -eq 0) "GitHub checkbox has a default value in $Path"
+    foreach ($button in 'Install', 'InstallNoShield') {
+        $resetEvents = @(Get-MsiRows $Path "SELECT ``Argument``, ``Condition``, ``Ordering`` FROM ``ControlEvent`` WHERE ``Dialog_``='WelcomeEulaDlg' AND ``Control_``='$button' AND ``Event``='[$checkboxProperty]'" @('Argument', 'Condition', 'Ordering'))
+        $welcomeCloseEvents = @(Get-MsiRows $Path "SELECT ``Ordering`` FROM ``ControlEvent`` WHERE ``Dialog_``='WelcomeEulaDlg' AND ``Control_``='$button' AND ``Event``='EndDialog'" @('Ordering'))
+        Assert-True ($resetEvents.Count -eq 1 -and $resetEvents[0].Argument -eq '{}' -and $resetEvents[0].Condition -eq '1') "$button must clear any preset GitHub selection in $Path"
+        Assert-True ($welcomeCloseEvents.Count -gt 0) "Missing WelcomeEulaDlg $button completion event in $Path"
+        foreach ($welcomeClose in $welcomeCloseEvents) {
+            Assert-True ([int]$resetEvents[0].Ordering -lt [int]$welcomeClose.Ordering) "$button must clear GitHub consent before leaving WelcomeEulaDlg in $Path"
+        }
+    }
+
+    $controls = @(Get-MsiRows $Path "SELECT ``Property``, ``Text`` FROM ``Control`` WHERE ``Dialog_``='ExitDialog' AND ``Control``='OptionalCheckBox' AND ``Type``='CheckBox'" @('Property', 'Text'))
+    Assert-True ($controls.Count -eq 1 -and $controls[0].Property -eq $checkboxProperty -and $controls[0].Text -eq "[$labelProperty]") "ExitDialog checkbox is missing or bound to the wrong property in $Path"
+    $visibility = @(Get-MsiRows $Path 'SELECT `Condition` FROM `ControlCondition` WHERE `Dialog_`=''ExitDialog'' AND `Control_`=''OptionalCheckBox'' AND `Action`=''Show''' @('Condition'))
+    Assert-True ($visibility.Count -eq 1 -and $visibility[0].Condition -eq "$labelProperty AND NOT Installed") "ExitDialog checkbox is not shown for fresh interactive installs in $Path"
+    $values = @(Get-MsiRows $Path "SELECT ``Value`` FROM ``CheckBox`` WHERE ``Property``='$checkboxProperty'" @('Value'))
+    Assert-True ($values.Count -eq 1 -and $values[0].Value -eq '1') "Unexpected checked value for ExitDialog checkbox in $Path"
+
+    $actions = @(Get-MsiRows $Path 'SELECT `Type`, `Source`, `Target` FROM `CustomAction` WHERE `Action`=''OpenGitHubRepository''' @('Type', 'Source', 'Target'))
+    Assert-True ($actions.Count -eq 1) "Missing GitHub custom action in $Path"
+    $action = $actions[0]
+    Assert-True ($action.Source -eq 'Wix4UtilCA_X64' -and $action.Target -eq 'WixUnelevatedShellExec') "GitHub action must use the unelevated shell in $Path"
+    Assert-True ((Get-MsiProperty $Path 'WixUnelevatedShellExecTarget') -ceq 'https://github.com/KROU4/PS5CameraDriver') "GitHub action has the wrong repository URL in $Path"
+    # 0x40 is Continue (ignore launch errors); 0x400 is in-script execution.
+    Assert-True (([int]$action.Type -band 0x440) -eq 0x40) "GitHub action must run immediately and ignore launch errors in $Path"
+
+    $events = @(Get-MsiRows $Path 'SELECT `Dialog_`, `Control_`, `Event`, `Condition`, `Ordering` FROM `ControlEvent` WHERE `Argument`=''OpenGitHubRepository''' @('Dialog', 'Control', 'Event', 'Condition', 'Ordering'))
+    Assert-True ($events.Count -eq 1) "GitHub action must have exactly one UI event in $Path"
+    $event = $events[0]
+    Assert-True ($event.Dialog -eq 'ExitDialog' -and $event.Control -eq 'Finish' -and $event.Event -eq 'DoAction') "GitHub action is not attached to ExitDialog Finish in $Path"
+    Assert-True ($event.Condition -eq "$checkboxProperty = 1 AND $interactiveInstall") "GitHub action is not limited to explicit consent during an interactive install in ${Path}: $($event.Condition)"
+    $closeEvents = @(Get-MsiRows $Path 'SELECT `Ordering` FROM `ControlEvent` WHERE `Dialog_`=''ExitDialog'' AND `Control_`=''Finish'' AND `Event`=''EndDialog''' @('Ordering'))
+    Assert-True ($closeEvents.Count -eq 1 -and [int]$event.Ordering -lt [int]$closeEvents[0].Ordering) "GitHub action must run before ExitDialog closes in $Path"
+    $finishDialog = @(Get-MsiRows $Path 'SELECT `Sequence` FROM `InstallUISequence` WHERE `Action`=''ExitDialog''' @('Sequence'))
+    Assert-True ($finishDialog.Count -eq 1 -and [int]$finishDialog[0].Sequence -eq -1) "ExitDialog must be the successful installation dialog in $Path"
+
+    foreach ($table in 'InstallUISequence', 'InstallExecuteSequence', 'AdminUISequence', 'AdminExecuteSequence', 'AdvtExecuteSequence') {
+        $exists = @(Get-MsiRows $Path "SELECT ``Name`` FROM ``_Tables`` WHERE ``Name``='$table'" @('Name'))
+        if ($exists.Count -eq 0) { continue }
+        $sequenceRows = @(Get-MsiRows $Path "SELECT ``Action`` FROM ``$table`` WHERE ``Action``='OpenGitHubRepository'" @('Action'))
+        Assert-True ($sequenceRows.Count -eq 0) "GitHub action is scheduled in $table in $Path"
+        if ($table -eq 'InstallUISequence') { continue }
+        $labelRows = @(Get-MsiRows $Path "SELECT ``Action`` FROM ``$table`` WHERE ``Action``='$labelAction'" @('Action'))
+        Assert-True ($labelRows.Count -eq 0) "GitHub label is set in $table in $Path"
+    }
+    Write-Host "Optional GitHub star checks passed for $Path"
 }
 
 function Get-ProductRegistration([string]$ProductCode) {
@@ -85,6 +161,8 @@ function Invoke-Msi([ValidateSet('install', 'uninstall')][string]$Action, [strin
         }
         $process.WaitForExit()
         Assert-True ($process.ExitCode -in 0, 3010) "msiexec $Action failed with exit code $($process.ExitCode); see $Log"
+        $launch = Select-String -LiteralPath $Log -Pattern 'Doing action:\s*OpenGitHubRepository\b|Action start .*:\s*OpenGitHubRepository\b' -Quiet
+        Assert-True (-not $launch) "GitHub action ran during silent MSI $Action; see $Log"
         return $process.ExitCode
     } finally {
         $process.Dispose()
@@ -165,17 +243,21 @@ function Assert-Removed([string[]]$ProductCodes) {
 }
 
 if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'this test needs Windows' }
+$Dist = (Resolve-Path -LiteralPath $Dist).ProviderPath
+$englishPath = (Resolve-Path -LiteralPath (Join-Path $Dist 'PS5CameraDriver.msi')).ProviderPath
+$russianPath = (Resolve-Path -LiteralPath (Join-Path $Dist 'PS5CameraDriver-ru.msi')).ProviderPath
+Assert-OptionalGitHubStar $englishPath '\bstar\b'
+Assert-OptionalGitHubStar $russianPath 'зв[её]зд'
+if ($InspectOnly) { return }
+
 $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'run this test from an elevated PowerShell session on a disposable Windows machine'
 }
 
-$Dist = (Resolve-Path -LiteralPath $Dist).ProviderPath
 if (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).ProviderPath $Out }
 New-Item -ItemType Directory -Path $Out -Force | Out-Null
 $Out = (Resolve-Path -LiteralPath $Out).ProviderPath
-$englishPath = (Resolve-Path -LiteralPath (Join-Path $Dist 'PS5CameraDriver.msi')).ProviderPath
-$russianPath = (Resolve-Path -LiteralPath (Join-Path $Dist 'PS5CameraDriver-ru.msi')).ProviderPath
 $english = @{
     Path = $englishPath
     ProductCode = Get-MsiProperty $englishPath 'ProductCode'
