@@ -165,6 +165,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check site scripts
+        run: |
+          node --check docs/assets/site.js
+          node --check docs/assets/depth.js
+
       - name: Tools
         run: |
           sudo apt-get update

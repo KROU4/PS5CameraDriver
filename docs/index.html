@@ -10,6 +10,9 @@
 <link rel="alternate" hreflang="ru" href="https://krou4.github.io/PS5CameraDriver/ru/">
 <link rel="alternate" hreflang="x-default" href="https://krou4.github.io/PS5CameraDriver/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/inter.css">
 <link rel="stylesheet" href="assets/site.css">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PS5 HD Camera for PC">
@@ -53,7 +56,7 @@
       "name": "Can I use the PS5 HD Camera on a PC?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. This free, open-source driver makes the PlayStation 5 HD Camera (CFI-ZEY1) a regular webcam: on Windows 11 at native 1920×1080 and 60 fps with optional background blur from real depth, on Linux at 1080p (bokeh experimental) and on macOS at 1080p without bokeh."
+        "text": "Yes. This free, open-source driver makes the PlayStation 5 HD Camera (CFI-ZEY1) a regular webcam: on Windows 11 at native 1920×1080 and 60 fps in apps that support that mode, with optional background blur from real depth, on Linux at 1080p (bokeh experimental) and on macOS at 1080p without bokeh."
       }
     },
     {
@@ -77,7 +80,7 @@
       "name": "Does the PS5 camera work in Zoom, Teams, Discord and OBS?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes, in every program that uses webcams: Zoom, Microsoft Teams, Discord, Telegram, OBS Studio, web browsers and the Windows Camera app. On Windows, and on Linux with bokeh, the camera is called “PS5 Camera”; on macOS and on Linux without bokeh, “USB Camera-OV580”."
+        "text": "Yes. The driver exposes a standard webcam to apps such as Zoom, Microsoft Teams, Discord, Telegram, OBS Studio, web browsers and the Windows Camera app. On Windows, and on Linux with bokeh, the camera is called “PS5 Camera”; on macOS and on Linux without bokeh, “USB Camera-OV580”."
       }
     },
     {
@@ -93,7 +96,7 @@
       "name": "What computer do I need?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "On Windows: Windows 11, a USB 3 port and a graphics card with Direct3D 11; integrated graphics count. Processing runs on the GPU; speed depends on the graphics card, scene and settings. Current release measurements are in the performance section. On Linux the bokeh needs Vulkan 1.1; the plain camera on Linux and macOS needs no GPU."
+        "text": "On Windows: Windows 11, a USB 3 port and a graphics card with Direct3D 11; integrated graphics count. Processing runs on the GPU; speed depends on the graphics card, scene and settings. Benchmarks from one test setup are in the performance section. On Linux the bokeh needs Vulkan 1.1; the plain camera on Linux and macOS needs no GPU."
       }
     },
     {
@@ -160,104 +163,116 @@
 </noscript>
 <a class="skip" href="#content">Skip to content</a>
 <header class="top">
-<div class="wrap">
-<a class="brand" href="./">
-<svg viewBox="0 0 32 32" aria-hidden="true">
-<rect x="2" y="9" width="28" height="14" rx="7" fill="currentColor" opacity=".16"/>
-<rect x="2" y="9" width="28" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="1.6"/>
-<circle cx="11" cy="16" r="3.6" fill="var(--accent)"/>
-<circle cx="21" cy="16" r="3.6" fill="var(--accent)"/>
-</svg>
-<span>PS5 Camera for PC</span>
-</a>
-<nav class="nav" aria-label="Navigation">
-<a class="hide-sm" href="#depth">How depth works</a>
+<div class="wrap top-inner">
+<a class="brand" href="./"><svg viewBox="0 0 36 24" aria-hidden="true"><rect x="1" y="3" width="34" height="18" rx="9" fill="#151617"/><circle cx="11" cy="12" r="4.3" fill="#b9b9be"/><circle cx="25" cy="12" r="4.3" fill="#b9b9be"/><circle cx="10" cy="11" r="1.2" fill="#fff"/><circle cx="24" cy="11" r="1.2" fill="#fff"/></svg><span>PS5 Camera for PC</span></a>
+<nav class="nav" aria-label="Main navigation">
 <a href="#install">Install</a>
-<a class="hide-xs" href="#faq">FAQ</a>
-<a href="ru/" lang="ru" hreflang="ru">Русский</a>
+<a href="#depth">Depth demo</a>
+<a href="#faq">FAQ</a>
 </nav>
+<div class="header-actions">
+<a class="language" href="ru/" lang="ru" hreflang="ru" aria-label="Русский">RU</a>
+<a class="github-link" href="https://github.com/KROU4/PS5CameraDriver" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.3.9-4.55 4.45 1.07 6.28L12 17.36l-5.62 2.97 1.07-6.28L2.9 9.6l6.3-.9L12 3Z"/></svg><span>GitHub</span></a>
+</div>
 </div>
 </header>
 <main id="content">
 <section class="hero">
 <div class="wrap hero-grid">
-<div>
-<p class="eyebrow">
-<span class="release-pill">v1.2.10</span> Free, open source</p>
-<h1>Two eyes. A different kind of webcam.</h1>
-<p class="lead">Your PlayStation 5 HD Camera becomes a 1080p60 webcam. Its two sensors help separate you from the room, so background blur follows depth.</p>
+<div class="hero-copy">
+<h1>PS5 HD Camera<br>for PC</h1>
+<p class="lead">Use your PlayStation 5 HD Camera as a USB&nbsp;3 webcam with support for 1080p at 60 fps. Two lenses measure depth for natural background blur.</p>
 <div class="cta">
-<a class="btn primary" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.msi">Download for Windows <small>MSI</small>
-</a>
-<a class="btn" href="#install">Linux &amp; macOS</a>
+<a class="btn primary" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.msi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download for Windows</a>
+<a class="text-link" href="#install">Linux and macOS</a>
 </div>
-<p class="meta">Windows 11 / Linux / macOS · USB 3 · GPL-3.0</p>
-<p class="meta platform-note">Windows: stereo bokeh · Linux: experimental bokeh · macOS: plain camera</p>
+<p class="meta">Windows 11 · Model CFI-ZEY1 · Free and open source</p>
 </div>
 <figure class="hardware">
-<svg viewBox="0 0 540 410" role="img" aria-labelledby="camera-title">
-<title id="camera-title">Schematic of the two lenses of the PS5 HD Camera</title>
-<defs>
-<linearGradient id="shell" x1="0" y1="0" x2="0" y2="1">
-<stop stop-color="#fff"/>
-<stop offset="1" stop-color="#cbd9e8"/>
-</linearGradient>
-<radialGradient id="lens">
-<stop stop-color="#66bacd"/>
-<stop offset=".35" stop-color="#235599"/>
-<stop offset=".65" stop-color="#122d4d"/>
-<stop offset="1" stop-color="#071629"/>
-</radialGradient>
-</defs>
-<ellipse cx="275" cy="337" rx="159" ry="15" fill="#dbe4ef"/>
-<path d="M142 179L70 62L213 62Z M365 179L293 62L438 62Z" fill="#1759d1" opacity=".06"/>
-<path d="M142 179L70 62M142 179L213 62M365 179L293 62M365 179L438 62" stroke="#8cadd2" stroke-dasharray="5 6" fill="none"/>
-<rect x="70" y="44" width="143" height="42" rx="5" fill="#e4ecf6" stroke="#a6bad1"/>
-<rect x="293" y="44" width="145" height="42" rx="5" fill="#e4ecf6" stroke="#a6bad1"/>
-<circle cx="149" cy="65" r="12" fill="#1759d1"/>
-<circle cx="356" cy="65" r="12" fill="#1759d1"/>
-<path d="M219 281L194 325H340L316 281Z" fill="#425979"/>
-<path d="M198 320H336L348 336H184Z" fill="url(#shell)" stroke="#bacbdd"/>
-<rect x="56" y="138" width="424" height="153" rx="74" fill="url(#shell)" stroke="#bacbdd" stroke-width="2"/>
-<rect x="81" y="157" width="374" height="115" rx="57" fill="#182c46"/>
-<circle cx="154" cy="214" r="47" fill="#0b1b2e" stroke="#405776" stroke-width="4"/>
-<circle cx="154" cy="214" r="36" fill="url(#lens)"/>
-<circle cx="382" cy="214" r="47" fill="#0b1b2e" stroke="#405776" stroke-width="4"/>
-<circle cx="382" cy="214" r="36" fill="url(#lens)"/>
-<ellipse cx="143" cy="202" rx="10" ry="7" fill="#c5f1f5" opacity=".65"/>
-<ellipse cx="371" cy="202" rx="10" ry="7" fill="#c5f1f5" opacity=".65"/>
-<circle cx="271" cy="214" r="3" fill="#91dce7"/>
-<path d="M154 297V311H382V297" fill="none" stroke="#8096b1"/>
-<text x="269" y="375" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" fill="#50647d">Two viewpoints. One depth-aware picture.</text>
-</svg>
-<figcaption>CFI-ZEY1 · schematic illustration</figcaption>
+<img src="assets/camera.webp" width="1536" height="1024" fetchpriority="high" alt="PlayStation 5 HD Camera with two lenses on its stand">
 </figure>
 </div>
+</section>
+<section id="install" class="install">
 <div class="wrap">
-<div class="spec-strip">
+<div class="section-intro">
 <div>
-<strong>1920 × 1080 / 60</strong>
-<span>Native video</span>
+<span class="section-label">(Setup)</span>
+<h2>Get the driver</h2>
+</div>
+<p class="sub">Plug the camera directly into a USB 3 port. USB 2.0 is limited to 640×400.</p>
+</div>
+<div class="platform-list">
+<article class="platform" id="windows">
+<div>
+<h3>Windows 11</h3>
+<p class="platform-kind">Stereo background blur</p>
 </div>
 <div>
-<strong>Stereo geometry</strong>
-<span>Two sensor views</span>
+<p>Run the MSI as an administrator, then pick “PS5 Camera” in your app. Bokeh starts enabled.</p>
+<div class="package-links">
+<a class="package primary-link" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.msi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> MSI · EN</a>
+<a class="package" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-ru.msi">MSI · RU</a>
+<a class="package" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.zip" aria-label="Download Windows ZIP">ZIP</a>
+<a class="guide" href="https://github.com/KROU4/PS5CameraDriver/blob/main/installer/README.txt">Windows guide</a>
+</div>
+<p class="platform-notice">The current Windows packages are unsigned, so SmartScreen may show a warning about an unknown publisher. <a href="https://github.com/KROU4/PS5CameraDriver/blob/main/README.md#code-signing-policy">Signing policy</a></p>
+<details class="platform-details">
+<summary>Unattended installation and WinGet</summary>
+<p>From an administrator prompt:</p>
+<pre><code>msiexec /i PS5CameraDriver.msi /qn BOKEH=on</code></pre>
+<p>WinGet is another option. The catalog can lag behind <a href="https://github.com/KROU4/PS5CameraDriver/releases/latest">the latest installer on GitHub Releases</a>.</p>
+<pre><code>winget install --id KROU4.PS5CameraDriver --exact</code></pre>
+</details>
+</div>
+</article>
+<article class="platform" id="linux">
+<div>
+<h3>Linux</h3>
+<p class="platform-kind">Experimental Vulkan bokeh</p>
 </div>
 <div>
-<strong>Without a neural network</strong>
-<span>Depth-based bokeh</span>
+<p>Extract the ZIP and run <code>sudo bash install.sh</code> (systemd and udev required). In your app, pick “USB Camera-OV580”.</p>
+<div class="package-links">
+<a class="package primary-link" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-linux.zip" aria-label="Download Linux ZIP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> ZIP</a>
+<a class="guide" href="https://github.com/KROU4/PS5CameraDriver/blob/main/installer/linux/README.txt">Linux guide</a>
+</div>
+<details class="platform-details">
+<summary>Enable experimental bokeh</summary>
+<p>Requires x86_64 with glibc 2.34+ and Vulkan 1.1. The installer adds the v4l2loopback kernel module. With Secure Boot, choose “Enroll MOK” on the next reboot. In your app, pick “PS5 Camera”.</p>
+<pre><code>sudo bash install.sh --bokeh on</code></pre>
+</details>
+</div>
+</article>
+<article class="platform" id="macos">
+<div>
+<h3>macOS</h3>
+<p class="platform-kind">1080p with no bokeh</p>
 </div>
 <div>
-<strong>Direct3D 11 / Vulkan</strong>
-<span>Local GPU processing</span>
+<p>Install Command Line Tools with <code>xcode-select --install</code>. Extract the ZIP, run <code>sudo bash install.sh</code> and choose “USB Camera-OV580”.</p>
+<div class="package-links">
+<a class="package primary-link" href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-macos.zip" aria-label="Download macOS ZIP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> ZIP</a>
+<a class="guide" href="https://github.com/KROU4/PS5CameraDriver/blob/main/installer/macos/README.txt">macOS guide</a>
 </div>
 </div>
+</article>
+</div>
+<div class="release-links">
+<a href="https://github.com/KROU4/PS5CameraDriver/releases/latest">Latest release</a>
+<a href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/SHA256SUMS">Verify downloads (SHA256SUMS)</a>
+<a href="#black-picture">Black picture?</a>
+</div>
+<p class="note">The installer obtains and verifies Sony firmware separately. On Windows, installation can finish offline and the service fetches the firmware later. On Linux and macOS, use an internet connection or place the original firmware next to the installer as <code>sony-firmware.bin</code>.</p>
 </div>
 </section>
 <section id="depth" class="depth">
 <div class="wrap">
 <div class="section-intro">
-<h2>A little perspective makes all the difference.</h2>
+<div>
+<span class="section-label">(Interactive demo)</span>
+<h2>How stereo depth works</h2>
+</div>
 <p class="sub">A nearby object moves farther between the two sensor views than a distant one. This shift, called disparity, is what the driver uses to estimate depth.</p>
 </div>
 <div class="lab" data-depth-lab>
@@ -301,7 +316,7 @@
 <path d="M275 166V131H288V166M298 166V121H314V166M325 166V136H342V166" fill="#c6806d"/>
 <path d="M45 207V161M45 186Q20 159 27 148Q49 154 45 178M45 182Q71 158 67 150Q46 154 45 174" fill="#387c77" stroke="#387c77" stroke-width="3"/>
 <path d="M27 202H63L57 231H34Z" fill="#56738e"/>
-<g data-right-subject>
+<g data-right-subject transform="translate(-22 0)">
 <g fill="#315aa4">
 <path d="M119 280Q119 217 163 210L177 196H223L237 210Q281 217 281 280Z"/>
 </g>
@@ -393,22 +408,18 @@
 </div>
 <div class="pipeline">
 <article>
-<span class="ordinal">1</span>
 <h3>Align the views</h3>
 <p>Stereo calibration corrects vertical offset and roll before matching.</p>
 </article>
 <article>
-<span class="ordinal">2</span>
 <h3>Match and verify</h3>
 <p>Census descriptors and four-path SGM find disparity. Confidence and left/right checks reject unreliable matches.</p>
 </article>
 <article>
-<span class="ordinal">3</span>
 <h3>Stabilize depth</h3>
 <p>Hole filling, temporal smoothing and guided filtering refine depth while preserving image edges.</p>
 </article>
 <article>
-<span class="ordinal">4</span>
 <h3>Composite the picture</h3>
 <p>Subject analysis sets focus and exposure; the GPU combines the sharp subject with a depth-dependent blur.</p>
 </article>
@@ -425,69 +436,32 @@
 </section>
 <section id="features">
 <div class="wrap">
+<span class="section-label">(Picture)</span>
 <h2>What you get</h2>
 <p class="sub">The PlayStation 5 HD Camera has two Full HD sensors. This driver uses the main image for your video and the second view to estimate scene depth.</p>
 <div class="grid">
 <div class="card">
-<div class="icon">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<rect x="3" y="6" width="18" height="12" rx="2"/>
-<path d="M8 10v4M8 12h3M11 10v4M14 10h2a2 2 0 0 1 0 4h-2z"/>
-</svg>
-</div>
 <h3>Native 1080p at 60 fps</h3>
-<p>Every program gets Full HD at 60 frames per second from the camera's own sensor: no upscaling. Sony's firmware stops at 30 fps in 1080p; the driver's firmware change allows 60.</p>
+<p>The driver enables native 1080p at 60 fps from the camera sensor in apps that support this mode. Sony’s firmware limits 1080p to 30 fps.</p>
 </div>
 <div class="card">
-<div class="icon">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<circle cx="12" cy="9" r="3.5"/>
-<path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>
-<circle cx="4" cy="5" r="1.5"/>
-<circle cx="20" cy="6" r="1"/>
-<circle cx="19" cy="11" r="1.5"/>
-</svg>
-</div>
 <h3>Background blur from real depth</h3>
 <p>Depth comes from the two sensors (stereo matching on the GPU), so the blur follows your actual outline and distance. Switch it like Windows' own camera effects: Settings → Bluetooth &amp; devices → Cameras → PS5 Camera.</p>
 </div>
 <div class="card">
-<div class="icon">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<path d="M12 3a6 6 0 0 0-6 6c0 3 1.5 5 3 6v3h6v-3c1.5-1 3-3 3-6a6 6 0 0 0-6-6z"/>
-<path d="M4 9H2M22 9h-2"/>
-</svg>
-</div>
 <h3>Focus on your silhouette</h3>
 <p>Ears, hair and headphones are traced along your silhouette, to help keep them in focus while blurring the room behind you. Difficult edges can still produce artifacts.</p>
 </div>
 <div class="card">
-<div class="icon">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<circle cx="12" cy="12" r="4"/>
-<path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>
-</svg>
-</div>
 <h3>Exposure on you</h3>
 <p>With bokeh on, brightness is metered on your head, not the whole frame: sitting in front of a bright window no longer leaves you as a dark shape.</p>
 </div>
 <div class="card">
-<div class="icon">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
-</svg>
-</div>
 <h3>Clean picture in dim rooms</h3>
 <p>Noise reduction follows motion to reduce trails. Automatic anti-flicker helps reduce the stripes and pulsing that mains-powered lamps cause.</p>
 </div>
 <div class="card">
-<div class="icon">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-<rect x="3" y="4" width="18" height="13" rx="2"/>
-<path d="M8 21h8M12 17v4"/>
-</svg>
-</div>
-<h3>Works in every program</h3>
+<h3>Uses standard webcam interfaces</h3>
 <p>On Windows the camera shows up as “PS5 Camera” in Zoom, Teams, Discord, Telegram, OBS, browsers and the Camera app, with no kernel driver and no test mode.</p>
 </div>
 </div>
@@ -495,6 +469,7 @@
 </section>
 <section id="how">
 <div class="wrap">
+<span class="section-label">(Architecture)</span>
 <h2>How it works on Windows</h2>
 <p class="sub">Everything runs in user mode with Windows' own camera stack.</p>
 <div class="steps">
@@ -517,63 +492,22 @@
 </div>
 </div>
 </section>
-<section id="install">
-<div class="wrap">
-<h2>Install</h2>
-<p class="sub">The camera needs a <strong>USB 3</strong> port: on USB 2.0 it only delivers 640×400. No adapter is needed.</p>
-<div class="os">
-<div class="card">
-<h3>Windows 11</h3>
-<ul>
-<li>Download <a href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver.msi">PS5CameraDriver.msi</a> (in Russian: <a href="https://github.com/KROU4/PS5CameraDriver/releases/latest/download/PS5CameraDriver-ru.msi">-ru.msi</a>) and run it.</li>
-<li>Choose “PS5 Camera” in your programs. Bokeh is on after the first installation.</li>
-<li>Needs administrator rights. Until releases are code-signed, SmartScreen may warn about an unknown publisher.</li>
-<li>Unattended, from an administrator prompt:</li>
-</ul>
-<pre>
-<code>msiexec /i PS5CameraDriver.msi /qn BOKEH=on</code>
-</pre>
-</div>
-<div class="card">
-<h3>Linux</h3>
-<ul>
-<li>From <a href="https://github.com/KROU4/PS5CameraDriver/releases/latest">PS5CameraDriver-linux.zip</a>; systemd and udev required. Choose “USB Camera-OV580” (plain camera) or, with bokeh, “PS5 Camera”.</li>
-<li>
-<code>--bokeh on</code> adds the experimental blur: x86_64 with glibc 2.34+ (Ubuntu 22.04, Debian 12, Fedora 35 or newer), a GPU with Vulkan 1.1. The installer installs the v4l2loopback kernel module; with Secure Boot, choose “Enroll MOK” on the next reboot.</li>
-</ul>
-<pre>
-<code>sudo bash install.sh --bokeh on</code>
-</pre>
-</div>
-<div class="card">
-<h3>macOS</h3>
-<ul>
-<li>From <a href="https://github.com/KROU4/PS5CameraDriver/releases/latest">PS5CameraDriver-macos.zip</a>; the camera at 1080p, without bokeh. Choose “USB Camera-OV580” in your program.</li>
-<li>Needs Command Line Tools: <code>xcode-select --install</code>.</li>
-</ul>
-<pre>
-<code>sudo bash install.sh</code>
-</pre>
-</div>
-</div>
-<p class="note">A winget package (<code>KROU4.PS5CameraDriver</code>) is <a href="https://github.com/microsoft/winget-pkgs/pull/449133">under review</a>. The installer downloads Sony's original camera firmware from third-party copies on GitHub, checks it and applies the driver's changes. On Windows an installation without internet access still completes and the service fetches the firmware later; on Linux and macOS the installer needs internet access, or put the original next to it as <code>sony-firmware.bin</code>. Details: <a href="https://github.com/KROU4/PS5CameraDriver/blob/main/installer/README.txt">Windows</a>, <a href="https://github.com/KROU4/PS5CameraDriver/blob/main/installer/linux/README.txt">Linux</a>, <a href="https://github.com/KROU4/PS5CameraDriver/blob/main/installer/macos/README.txt">macOS</a>.</p>
-</div>
-</section>
 <section id="performance">
 <div class="wrap">
-<h2>Measured, with the metric attached.</h2>
+<span class="section-label">(Windows benchmark)</span>
+<h2>1080p bokeh performance</h2>
 <p class="sub">Release 1.2.9 · Windows 11 · RTX 3060 Ti / Ryzen 5 5600 · live 1920×1080 bokeh · 180 measured frames after 30 warm-up frames.</p>
 <div class="bench">
 <div>
-<strong>59.8 fps</strong>
+<strong>59.8 <small>fps</small></strong>
 <span>Observed frame rate</span>
 </div>
 <div>
-<strong>33.6 ms</strong>
+<strong>33.6 <small>ms</small></strong>
 <span>Source timestamp → Media Foundation reader, mean</span>
 </div>
 <div>
-<strong>6.4 ms</strong>
+<strong>6.4 <small>ms</small></strong>
 <span>GPU compute per frame, mean</span>
 </div>
 </div>
@@ -585,12 +519,13 @@
 </section>
 <section id="faq" class="faq">
 <div class="wrap">
+<span class="section-label">(Help)</span>
 <h2>Questions</h2>
 <p class="sub">Answers to what people ask about the PS5 camera on a PC.</p>
 <details open>
 <summary>Can I use the PS5 HD Camera on a PC?</summary>
 <div>
-<p>Yes. This free, open-source driver makes the PlayStation 5 HD Camera (CFI-ZEY1) a regular webcam: on Windows 11 at native 1920×1080 and 60 fps with optional background blur from real depth, on Linux at 1080p (bokeh experimental) and on macOS at 1080p without bokeh.</p>
+<p>Yes. This free, open-source driver makes the PlayStation 5 HD Camera (CFI-ZEY1) a regular webcam: on Windows 11 at native 1920×1080 and 60 fps in apps that support that mode, with optional background blur from real depth, on Linux at 1080p (bokeh experimental) and on macOS at 1080p without bokeh.</p>
 </div>
 </details>
 <details>
@@ -601,14 +536,14 @@
 </details>
 <details>
 <summary>Why is the PS5 camera picture black?</summary>
-<div>
+<div id="black-picture">
 <p>Usually because of the USB connection. The camera's video stream reserves almost the whole bandwidth of a USB 3 link, so behind a hub, a monitor's USB ports or some front-panel ports it may start without delivering a single frame. Plug the camera straight into a USB 3 port of the computer, on a desktop at the back. <code>ps5cam-ctl status</code> shows the camera's USB path, and the driver's log names the cause.</p>
 </div>
 </details>
 <details>
 <summary>Does the PS5 camera work in Zoom, Teams, Discord and OBS?</summary>
 <div>
-<p>Yes, in every program that uses webcams: Zoom, Microsoft Teams, Discord, Telegram, OBS Studio, web browsers and the Windows Camera app. On Windows, and on Linux with bokeh, the camera is called “PS5 Camera”; on macOS and on Linux without bokeh, “USB Camera-OV580”.</p>
+<p>Yes. The driver exposes a standard webcam to apps such as Zoom, Microsoft Teams, Discord, Telegram, OBS Studio, web browsers and the Windows Camera app. On Windows, and on Linux with bokeh, the camera is called “PS5 Camera”; on macOS and on Linux without bokeh, “USB Camera-OV580”.</p>
 </div>
 </details>
 <details>
@@ -620,7 +555,7 @@
 <details>
 <summary>What computer do I need?</summary>
 <div>
-<p>On Windows: Windows 11, a USB 3 port and a graphics card with Direct3D 11; integrated graphics count. Processing runs on the GPU; speed depends on the graphics card, scene and settings. Current release measurements are in the performance section. On Linux the bokeh needs Vulkan 1.1; the plain camera on Linux and macOS needs no GPU.</p>
+<p>On Windows: Windows 11, a USB 3 port and a graphics card with Direct3D 11; integrated graphics count. Processing runs on the GPU; speed depends on the graphics card, scene and settings. Benchmarks from one test setup are in the performance section. On Linux the bokeh needs Vulkan 1.1; the plain camera on Linux and macOS needs no GPU.</p>
 </div>
 </details>
 <details>
@@ -669,7 +604,8 @@
 <p>An independent open-source project, not affiliated with or endorsed by Sony Interactive Entertainment. PlayStation and PS5 are trademarks of Sony Interactive Entertainment Inc.</p>
 </div>
 </footer>
-<script src="assets/depth.js" defer>
-</script>
+<script src="assets/motion.js" defer></script>
+<script src="assets/depth.js" defer></script>
+<script src="assets/site.js" defer></script>
 </body>
 </html>
