@@ -49,6 +49,10 @@ jobs:
         shell: pwsh
         run: ctest --test-dir build/Release --output-on-failure
 
+      - name: Check camera diagnostics without a device
+        shell: pwsh
+        run: ./tools/tests/test-doctor.ps1 -Exe ./build/Release/src/ctl/ps5cam-ctl.exe -ExpectNoDevice
+
       - name: Package
         shell: pwsh
         run: ./package.ps1 -NoBuild -Msi
@@ -125,10 +129,12 @@ jobs:
           # not signed yet: that needs a second signing request for them.
           ./installer/msi/build-msi.ps1 -Dist dist/signed
 
-      - name: winget manifests
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Generate WinGet manifests and compare them with the final MSI packages
         shell: pwsh
-        run: ./installer/winget/make-manifests.ps1 -Version ((Get-Content VERSION -TotalCount 1).Trim())
+        run: |
+          $version = (Get-Content VERSION -TotalCount 1).Trim()
+          ./installer/winget/make-manifests.ps1 -Version $version
+          ./tools/tests/test-winget-manifests.ps1 -Dist dist -Version $version
 
       - name: Upload winget manifests
         if: startsWith(github.ref, 'refs/tags/v')

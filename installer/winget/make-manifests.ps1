@@ -67,9 +67,10 @@ Write-Manifest "$id.locale.en-US.yaml" 'defaultLocale' @"
 PackageIdentifier: $id
 PackageVersion: $Version
 PackageLocale: en-US
-Publisher: KROU4
+Publisher: PS5CameraDriver
 PublisherUrl: https://github.com/KROU4
 PublisherSupportUrl: $repo/issues
+PrivacyUrl: $repo/blob/v$Version/README.md#code-signing-policy
 PackageName: PS5 HD Camera
 PackageUrl: $repo
 License: GPL-3.0-only
@@ -97,7 +98,7 @@ Write-Manifest "$id.locale.ru-RU.yaml" 'locale' @"
 PackageIdentifier: $id
 PackageVersion: $Version
 PackageLocale: ru-RU
-Publisher: KROU4
+Publisher: PS5CameraDriver
 PackageName: PS5 HD Camera
 License: GPL-3.0-only
 ShortDescription: Драйвер камеры PlayStation 5 HD Camera для Windows 11 с размытием фона по глубине
