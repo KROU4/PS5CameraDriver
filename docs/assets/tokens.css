@@ -1,0 +1,71 @@
+/* Quiet Mono — токены дизайн-системы (снято с stelmakh.site, v15–v21).
+   Белый монохром, акцент = почти чёрный; цвет появляется только точечно (акцент раздела, статусы). */
+:root{
+  /* поверхности */
+  --page:#fff;            /* фон страницы */
+  --soft:#ececee;         /* фон светлой пилюли / иконки-кнопки */
+  --sunken:#f5f5f5;       /* «утопленные» плашки: строки списков, теги, превью */
+  --band:#f7f7f8;         /* чётная полоса (кейс через один) */
+
+  /* текст: 5 ступеней серого, а не opacity */
+  --heading:#111214;
+  --dark:#151617;         /* заголовки, тёмные кнопки, активные точки */
+  --text:#1d1d22;         /* основной текст */
+  --text-2:#494f5c;       /* подзаголовки, описания */
+  --text-3:#6f6f6f;       /* вторичный текст, подвал */
+  --faint:#9a9aa0;        /* киккеры, подписи, неактивное меню */
+  --tw:#a9a9af;           /* «бегущее» слово в заголовке, монограмма */
+
+  /* линии */
+  --line:#f0f0f1;         /* разделитель под шапкой, рамка стекла */
+  --line-2:#dededf;       /* линии секций, кольца чипов, подчёркивания ссылок */
+
+  /* акцент (по умолчанию монохром; на разделе переопределяется пресетом ниже) */
+  --accent:#111214;
+  --accent-soft:#e7e7ea;
+  --fill:#3a3b3f;         /* заливка тёмной кнопки при наведении */
+
+  /* движение */
+  --ease:cubic-bezier(.32,.72,.3,1);     /* основная: быстрый старт, долгий мягкий финиш */
+  --spring:cubic-bezier(.34,1.56,.64,1); /* лёгкий перелёт: нажатия, ховер карточек, «поп» */
+
+  /* формы */
+  --radius:20px;--radius-sm:12px;
+  --r-pill:999px;--r-img:14px;--r-win:18px;--r-card:28px;--r-sheet:32px;--r-panel:56px;
+
+  /* тени: всегда слоями — кольцо 1px + близкая + далёкая, цвет #0b0b0c с малой альфой */
+  --sh-ring:0 0 0 1px #0000000d;
+  --sh-win:0 0 0 1px #0000000d,0 2px 8px #0b0b0c0d,0 18px 44px #0b0b0c1c;
+  --sh-win-hover:0 0 0 1px #0000000d,0 4px 14px #0b0b0c14,0 28px 64px #0b0b0c30;
+  --sh-panel:0 0 0 1px #ffffffcc inset,0 0 0 1px var(--line),0 24px 60px #0b0b0c0f;
+  --sh-pop:0 0 0 1px var(--line),0 8px 24px #0b0b0c14;
+  --sh-sheet:0 40px 120px #0b0b0c40;
+
+  /* сетка */
+  --pad:clamp(16px,3.5vw,50px);
+  --maxw:1440px;
+  --nav-h:60px;
+
+  /* шрифты: системный SF на Apple, Inter (Google Fonts, cyrillic) везде ещё */
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",Inter,"Segoe UI",sans-serif;
+  --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;
+}
+
+/* Пресеты акцента: вешаются на раздел/кейс (class или id), красят только номер, большие цифры, активные точки.
+   Пара = насыщенный тон + очень светлая подложка того же оттенка. */
+.acc-orange  {--accent:#e0702a;--accent-soft:#fbe3d3}  /* промышленный оранжевый */
+.acc-amber   {--accent:#d08a0c;--accent-soft:#f8ebcf}  /* янтарь */
+.acc-lavender{--accent:#8a80d6;--accent-soft:#ecebf8}  /* мягкий лавандовый */
+.acc-coral   {--accent:#f5874a;--accent-soft:#fde4d6}  /* коралловый */
+.acc-sky     {--accent:#229ed9;--accent-soft:#d9eef9}  /* синий Telegram */
+.acc-blue    {--accent:#1f6fd6;--accent-soft:#dce8f9}  /* насыщенный синий */
+.acc-pink    {--accent:#e8849e;--accent-soft:#fae6ec}  /* пудровый розовый */
+
+/* Статусы (чипы в таблицах/CRM): светлый фон + тёмный текст того же тона, weight 600 */
+:root{
+  --st-new-bg:#ececef;--st-new-fg:#4a4a50;
+  --st-wait-bg:#fde8b4;--st-wait-fg:#7a5200;
+  --st-info-bg:#dbe7fd;--st-info-fg:#1f4f9e;
+  --st-ok-bg:#cfeed9;--st-ok-fg:#166b35;
+  --live:#23a55a;         /* мигающая точка «онлайн / авто» */
+}

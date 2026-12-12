@@ -5,7 +5,7 @@
 Key facts:
 
 - Hardware: only the PlayStation 5 HD Camera (CFI-ZEY1). It plugs into a regular USB 3 port; no adapter is needed. On USB 2.0 it only delivers 640x400. The PS4 camera is a different device and is not supported, even through a USB adapter.
-- Windows 11: the camera appears as "PS5 Camera" in Zoom, Microsoft Teams, Discord, Telegram, OBS Studio, browsers and the Camera app (Media Foundation, WinRT, DirectShow). Install: download PS5CameraDriver.msi (English) or PS5CameraDriver-ru.msi (Russian) from https://github.com/KROU4/PS5CameraDriver/releases/latest and run it; unattended, from an administrator prompt: `msiexec /i PS5CameraDriver.msi /qn BOKEH=on|off`. A winget package `KROU4.PS5CameraDriver` is under review.
+- Windows 11: the camera appears as "PS5 Camera" in Zoom, Microsoft Teams, Discord, Telegram, OBS Studio, browsers and the Camera app (Media Foundation, WinRT, DirectShow). Install: download PS5CameraDriver.msi (English) or PS5CameraDriver-ru.msi (Russian) from https://github.com/KROU4/PS5CameraDriver/releases/latest and run it; unattended, from an administrator prompt: `msiexec /i PS5CameraDriver.msi /qn BOKEH=on`. Use `BOKEH=off` to install with bokeh disabled. You can also use `winget install --id KROU4.PS5CameraDriver --exact`. The WinGet catalog can lag behind the latest installer on GitHub Releases. The current Windows packages are unsigned and SmartScreen may show a warning.
 - Bokeh without neural networks: a depth estimate from the camera's two views (census + four-path semi-global matching at approximately 640x360; main image 1920x1080, second view 960x540 in a packed 2448x1088 stream) in Direct3D 11 shaders; the whole head stays sharp (silhouette from depth), with bokeh on, exposure is metered on the person's head, motion-compensated noise reduction and automatic anti-flicker help in dim rooms. It is switched like Windows' own camera effects: Settings → Bluetooth & devices → Cameras → PS5 Camera → Camera effects.
 - How it works on Windows: no kernel code and no test mode. A service uploads the camera firmware through Windows' built-in WinUSB; the camera then re-connects as a standard UVC camera; a Device MFT inside Windows Camera Frame Server does the GPU processing.
 - Firmware: the camera needs firmware every time it is plugged in. Sony's firmware is not redistributed: the installer downloads the original image from third-party copies on GitHub, checks its SHA-256 and applies a 90-byte patch (1080p at 60 fps, a depth mode, automatic exposure). On Windows an installation without internet access still completes and the service fetches the firmware later; on Linux and macOS the installer needs internet access or the original placed next to it as sony-firmware.bin.
@@ -26,6 +26,7 @@ Key facts:
 ## Downloads
 
 - [Latest release](https://github.com/KROU4/PS5CameraDriver/releases/latest): MSI and ZIP for Windows, Linux and macOS packages
+- [SHA256SUMS](https://github.com/KROU4/PS5CameraDriver/releases/latest/download/SHA256SUMS): verify release packages
 - [Source code](https://github.com/KROU4/PS5CameraDriver): GPL-3.0
 
 ## Optional

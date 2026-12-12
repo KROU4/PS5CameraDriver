@@ -1,17 +1,17 @@
 name: Bug report / Ошибка
-description: The camera does not work or works wrong / Камера не работает или работает не так
+description: Report a problem with the camera or installer / Сообщить о проблеме с камерой или установкой
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting! The more details, the faster we find the cause. English or Russian is fine.
-        Спасибо, что сообщаете! Чем подробнее, тем быстрее найдём причину. Можно по-русски.
+        This issue is public. Share only relevant excerpts and remove personal information before posting.
+        Обращение публичное. Приложите только нужные фрагменты и удалите личные данные. Можно писать по-русски.
   - type: textarea
     id: what
     attributes:
       label: What happened / Что случилось
-      description: What you did, what you expected and what happened. Attach any error message.
+      description: Steps, expected result and actual result, including relevant error text. / Шаги, ожидаемый и фактический результат, текст ошибки.
     validations:
       required: true
   - type: dropdown
@@ -28,14 +28,16 @@ body:
     id: version
     attributes:
       label: Driver and system version / Версия драйвера и системы
-      placeholder: "driver v1.0.0, Windows 11 24H2 (Win+R → winver)"
+      description: Use winver on Windows, the distribution version on Linux or sw_vers -productVersion on macOS. / В Windows используйте winver, в Linux укажите версию дистрибутива, в macOS выполните sw_vers -productVersion.
+      placeholder: "v1.2.11 + Windows 11 24H2 / Ubuntu 24.04 / macOS 15.7"
     validations:
       required: true
   - type: input
     id: hardware
     attributes:
       label: Graphics card and USB port / Видеокарта и порт USB
-      placeholder: "RTX 3060, rear-panel USB 3.2"
+      description: For video issues, include how the camera is connected and whether bokeh is enabled. / При проблемах с видео укажите подключение камеры и включено ли боке.
+      placeholder: "RTX 3060, direct USB 3, bokeh on"
   - type: input
     id: app
     attributes:
@@ -44,12 +46,16 @@ body:
   - type: textarea
     id: status
     attributes:
-      label: Output of ps5cam-ctl status (Windows)
-      description: '"C:\Program Files\PS5Camera\ps5cam-ctl.exe" status'
+      label: Camera status on Windows / Состояние камеры в Windows
+      description: 'PowerShell: `& "$env:ProgramFiles\PS5Camera\ps5cam-ctl.exe" status`'
       render: text
   - type: textarea
     id: logs
     attributes:
       label: Logs / Журналы
-      description: Windows — files in %ProgramData%\PS5Camera (dmft.log, vcam.log, service\service.log); Linux — journalctl -u ps5camera-fwload.
+      description: >-
+        Paste relevant excerpts if available. / Приложите нужные фрагменты, если они есть.
+        Windows: `%ProgramData%\PS5Camera` (`dmft.log`, `service\service.log`, `vcam.log` with the optional virtual camera / для виртуальной камеры).
+        Linux: `journalctl -u ps5camera-fwload`, `journalctl -u ps5camera-bokeh` if bokeh is installed / если установлено боке.
+        macOS: `/Library/Logs/PS5Camera.log`.
       render: text
