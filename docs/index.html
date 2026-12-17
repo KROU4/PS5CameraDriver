@@ -353,24 +353,25 @@
 <div class="wrap">
 <span class="section-label">(Windows benchmark)</span>
 <h2>1080p bokeh performance</h2>
-<p class="sub">Release 1.2.9 · Windows 11 · RTX 3060 Ti / Ryzen 5 5600 · live 1920×1080 bokeh · 180 measured frames after 30 warm-up frames.</p>
+<p class="sub">Windows 11 · RTX 3060 Ti / Ryzen 5 5600 · live 1080p60 · 1,200 frames after 30 warm-up frames per run, with no sequence gaps. Device MFT 1.2.10 · ps5cam-ctl 1.2.13.</p>
 <div class="bench">
 <div>
-<strong>59.8 <small>fps</small></strong>
+<strong>59.95 <small>fps</small></strong>
 <span>Observed frame rate</span>
 </div>
 <div>
-<strong>33.6 <small>ms</small></strong>
-<span>Source timestamp → Media Foundation reader, mean</span>
+<strong>34.25 <small>ms</small></strong>
+<span>Source timestamp → local Media Foundation reader, mean</span>
 </div>
 <div>
-<strong>6.4 <small>ms</small></strong>
+<strong>7.20 <small>ms</small></strong>
 <span>GPU compute per frame, mean</span>
 </div>
 </div>
-<p class="note">The 33.6 ms measurement ends at the local capture reader. It does not include the application’s rendering, display, encoder or network. A slow consumer can add its own queue latency. These are measurements from one setup, not a guarantee for every GPU or scene.</p>
+<p class="note">Second sensor without bokeh: 59.95 fps, 33.85 ms mean latency to the local reader, and 1.29 ms mean GPU compute per frame.</p>
+<p class="note">Reader latency excludes application rendering, display, encoding and network. A slow consumer can add queue latency. Results apply to this test setup.</p>
 <p>
-<a href="https://github.com/KROU4/PS5CameraDriver/releases/tag/v1.2.9">Release notes and downloads</a>
+<a href="https://github.com/KROU4/PS5CameraDriver/releases/latest">Latest release notes and downloads</a>
 </p>
 </div>
 </section>

@@ -39,12 +39,20 @@ verifies the firmware separately. Keep the platform limitations and
 SmartScreen information visible, and use `releases/latest/download/` links
 for release packages and checksums.
 
-Performance measurements are from release 1.2.9 on Windows 11 with an
-RTX 3060 Ti and Ryzen 5 5600, live 1080p bokeh, and 180 measured frames after
-30 warm-up frames. The test recorded 59.825 fps, 33.592 ms mean from the
-source timestamp to the local Media Foundation reader, and 6.431 ms mean GPU
-compute. The reader measurement excludes application rendering, display,
-encoding, and network.
+The Windows performance benchmarks used a live 1920×1080 stream configured
+for 60 fps on Windows 11 with an RTX 3060 Ti and Ryzen 5 5600. The installed
+Device MFT was 1.2.10. The command `ps5cam-ctl latency 1200 0` ran from
+build 1.2.13. Each run measured 1200 frames after 30 warm-up frames and
+recorded 0 frame sequence gaps.
+
+| Date | Camera mode | Observed reader frame rate | Mean source timestamp to local Media Foundation reader | Mean GPU compute per frame |
+| --- | --- | ---: | ---: | ---: |
+| 2026-12-12 | Bokeh (mode 0) | 59.952 fps | 34.252 ms | 7.204 ms |
+| 2026-12-17 | Second sensor without bokeh (mode 2) | 59.951 fps | 33.854 ms | 1.293 ms |
+
+The reader measurement excludes application rendering, display, encoding,
+and network. A slow consumer can add its own queue latency. Results apply
+to this test setup.
 
 ## Preview and publish
 

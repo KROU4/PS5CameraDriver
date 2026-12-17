@@ -67,30 +67,43 @@ ZIP. On Linux and macOS, run `uninstall.sh` from the install folder, which the i
 
 ## Performance
 
-The picture is computed on the graphics card, so the driver needs one that supports Direct3D 11
-(Windows) or Vulkan 1.1 (Linux); integrated graphics count. Measured on an RTX 3060 Ti with a
-Ryzen 5 5600, 1920x1080 at 60 fps:
+Measured on Windows 11 with an RTX 3060 Ti and Ryzen 5 5600, using the live camera at
+1920×1080 at 60 fps. The installed Device MFT was 1.2.10, and `ps5cam-ctl latency 1200 0`
+was run from build 1.2.13. Each run measured 1,200 frames after 30 warm-up frames and
+recorded 0 sequence gaps.
 
-| Mode | GPU time per frame | GPU busy at 60 fps | GPU memory | CPU (driver) |
-|---|---|---|---|---|
-| Camera without effects | 2.6–2.9 ms | ~17% | ~60 MB | ~9% of one core |
-| Bokeh | 8.6–9.0 ms | ~53% | ~100–130 MB | ~12% of one core |
-| Bokeh, 1280x720 output | 8.1 ms | ~49% | ~120 MB | — |
-| Bokeh and the depth camera | 9.9 ms | ~59% | ~160 MB | — |
+| Mode | Date | Measured fps | Mean source to reader | Mean GPU time per frame | Share of 60 fps frame budget |
+|---|---|---:|---:|---:|---:|
+| Bokeh (mode 0) | 12 Dec 2026 | 59.95 | 34.25 ms | 7.20 ms | 43.2% |
+| Second sensor without bokeh (mode 2) | 17 Dec 2026 | 59.95 | 33.85 ms | 1.29 ms | 7.8% |
 
-The GPU time and CPU of the first two rows come from the live camera (`ps5cam-ctl status` shows
-the GPU time per frame while a program uses the camera; the CPU is Windows Camera Frame Server's,
-where the effect runs), the rest from recorded camera frames fed at 60 fps. The Vulkan version
-(Linux) takes about the same: 3.0 ms without effects, 9.2 ms with bokeh on the same card. Without a
-graphics card (Windows' software renderer on the 6-core CPU) a frame takes 165 ms without effects
-and 550 ms with bokeh, so a GPU is required.
+Source-to-reader latency starts at the capture source's device timestamp and ends at the local
+Media Foundation reader. It excludes preview rendering, display, encoding, and network latency.
+The last column divides the unrounded mean GPU time by the 16.67 ms available per frame at 60 fps.
 
-The work per frame is the same on any card, so the time grows as the card gets slower: for bokeh at
-60 fps a card needs to be roughly at least 60% as fast as an RTX 3060 Ti; at 30 fps (choose 30 fps in
-the program, see [installer/README.txt](installer/README.txt)) about a quarter. Integrated graphics
-will most likely manage bokeh only at 30 fps or the camera without effects — this is an estimate, not
-a measurement. If you try it on other hardware, please share the frame rate and GPU time from
-`ps5cam-ctl status` in [Discussions](https://github.com/KROU4/PS5CameraDriver/discussions).
+<details>
+<summary>Earlier measurements on the same hardware</summary>
+
+| Setup and mode | Processing time per frame | Video memory | CPU |
+|---|---:|---:|---:|
+| Windows, live 1080p60, primary sensor without effects | 2.6–2.9 ms | ~60 MB | ~9% of one core |
+| Windows, live 1080p60, bokeh | | ~100–130 MB | ~12% of one core |
+| Windows, recorded frames at 60 fps, bokeh at 1280×720 | 8.1 ms | ~120 MB | |
+| Windows, recorded frames at 60 fps, bokeh with depth camera | 9.9 ms | ~160 MB | |
+| Linux (Vulkan), without effects | 3.0 ms | | |
+| Linux (Vulkan), bokeh | 9.2 ms | | |
+| Windows software rendering, without effects | 165 ms | | |
+| Windows software rendering, bokeh | 550 ms | | |
+
+Live CPU usage was measured in Windows Camera Frame Server. The software renderer ran on the
+six-core CPU. The other processing times are GPU timings.
+
+</details>
+
+The Windows driver needs Direct3D 11. Bokeh on Linux needs Vulkan 1.1. Integrated graphics with
+the required API can run the driver.
+If you try other hardware, share the frame rate and GPU time
+from `ps5cam-ctl status` in [Discussions](https://github.com/KROU4/PS5CameraDriver/discussions).
 
 ### Check a Windows installation
 
